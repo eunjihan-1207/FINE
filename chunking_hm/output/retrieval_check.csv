@@ -1,5 +1,6 @@
 ﻿setting,event_id,cause_doc_id,n_candidates,n_gold_chunks,gold_rank,top5
 "기준: 질문에 날짜 포함, 문장+표 조각",2025-12-12:AVGO,0001730168-25-000116,26,5,12,8-K:Item 8.01 Other Events. || EX-99.1:Fiscal Year 2025 Financial Hig || EX-99.1:Fiscal Year 2025 Financial Hig || EX-99.1:Fiscal Year 2025 Financial Hig || EX-99.1:CONDENSED CONSOLIDATED STATEME
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-01-13:JPM,0001628280-26-001902,106,28,19,EX-99.1:JPMORGANCHASE (JPM) || EX-99.1:News Release || EX-99.1:News Release || EX-99.1:CAPITAL DISTRIBUTIONS || EX-99.1:News Release
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-01-14:AVGO,0001193125-26-011731,7,7,1,8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events.
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-01-29:META,0001628280-26-003832,17,5,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || 8-K:Item 2.02 Results of Operation || EX-99.1:CFO Outlook Commentary || EX-99.1:CFO Outlook Commentary
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-01-29:MSFT,0001193125-26-027198,18,5,4,EX-99.1:INCOME STATEMENTS (In millions || 8-K:Item 2.02. Results of Operatio || EX-99.1:SEGMENT RESULTS (In millions)  || EX-99.1:Business Highlights || EX-99.1:CASH FLOWS STATEMENTS (In mill
@@ -9,12 +10,14 @@
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-03-05:AVGO,0001730168-26-000011,25,5,6,EX-99.1:First Quarter Fiscal Year 2026 || EX-99.1:First Quarter Fiscal Year 2026 || 8-K:Item 8.01 Other Events. || EX-99.1:First Quarter Fiscal Year 2026 || EX-99.1:Statements of Cash Flows (IN M
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-02:TSLA,0001628280-26-022956,3,1,3,8-K:Item 2.02 Results of Operation || EX-99.1:Q1 2026 || EX-99.1:(intro)
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-07:AVGO,0001193125-26-144028,6,1,6,8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi
-"기준: 질문에 날짜 포함, 문장+표 조각",2026-04-09:AMZN,0001104659-26-041034,45,1,6,EX-99.2:(unaudited) || 8-K:The Company’s || EX-99.1:Obsess Over Customers || EX-99.1:(intro) || EX-99.1:(intro)
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-04-09:AMZN,0001104659-26-041034,45,1,6,8-K:The Company’s || EX-99.1:Obsess Over Customers || EX-99.1:(intro) || EX-99.2:Reconciliation of Non-GAAP Fin || EX-99.1:(intro)
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-22:AVGO,0001730168-26-000039,2,1,1,8-K:Item 5.07 Submission of Matter || 8-K:(1)The eight nominees were ele
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-23:TSLA,0001628280-26-026551,40,18,5,EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:(intro)
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-30:GOOGL,0001652044-26-000043,27,1,13,"EX-99.1:Alphabet Announces First Quart || EX-99.1:Alphabet Announces First Quart || EX-99.1:Revenues, Traffic Acquisition  || EX-99.1:Segment Operating Results || EX-99.1:Comparison from the Quarter En"
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-04-30:LLY,0000059478-26-000043,19,3,1,EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:Zepbound || EX-99.1:The following table summarizes || EX-99.1:Financial Results
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-30:META,0001628280-26-028364,16,3,2,8-K:Item 2.02 Results of Operation || EX-99.1:(intro) || EX-99.1:For more information on our no || EX-99.1:For more information on our no || EX-99.1:For more information on our no
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-04-30:MSFT,0001193125-26-191457,18,5,4,8-K:Item 2.02. Results of Operatio || EX-99.1:INCOME STATEMENTS (In millions || EX-99.1:SEGMENT RESULTS (In millions)  || EX-99.1:Business Highlights || EX-99.1:CASH FLOWS STATEMENTS (In mill
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-05-08:LLY,0000059478-26-000048,9,2,1,"8-K:Item 5.07. Submission of Matte || 8-K:f) By the following vote, a sh || 8-K:g) By the following vote, a sh || 8-K:Item 5.07. Submission of Matte || 8-K:c) The appointment of Ernst & "
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-05-15:MSFT,0001193125-26-224155,4,1,2,EX-99.1:(intro) || 8-K:Item 5.02. Departure of Direct || EX-99.1:(intro) || EX-99.1:(intro)
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-06-01:META,0001628280-26-039193,7,6,1,8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:1.Election of Directors
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-06-04:AVGO,0001730168-26-000051,21,5,8,8-K:Item 8.01 Other Events. || EX-99.1:Second Quarter Fiscal Year 202 || EX-99.1:Second Quarter Fiscal Year 202 || EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:Second Quarter Fiscal Year 202
@@ -24,13 +27,16 @@
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-07-23:TSLA,0001628280-26-049213,42,17,2,EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:(intro) || EX-99.1:T E S L A S E M I F A C T O R  || EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:T E S L A S E M I F A C T O R 
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-07-30:META,0001628280-26-050596,16,4,2,8-K:Item 2.02 Results of Operation || EX-99.1:(intro) || EX-99.1:(1) The second quarter 2026 ge || EX-99.1:(1) The second quarter 2026 ge || EX-99.1:For more information on our no
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-07-30:MSFT,0001193125-26-323632,22,6,10,EX-99.1:INCOME STATEMENTS (In millions || EX-99.1:Fiscal Year 2026 Results || EX-99.1:The following table adjusts fo || EX-99.1:SEGMENT RESULTS (In millions)  || 8-K:Item 2.02. Results of Operatio
-"기준: 질문에 날짜 포함, 문장+표 조각",2026-07-31:AAPL,0000320193-26-000018,9,2,8,"EX-99.1:Statements of Income (In milli || 8-K:Item 2.02 Results of Operation || EX-99.1:Statements of Income (In milli || EX-99.1:Balance Sheets (In millions, e || EX-99.1:CONDENSED CONSOLIDATED STATEME"
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-07-31:AAPL,0000320193-26-000018,9,2,8,EX-99.1:CONDENSED CONSOLIDATED STATEME || 8-K:Item 2.02 Results of Operation || EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:CONDENSED CONSOLIDATED BALANCE
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-07-31:AMZN,0001018724-26-000024,30,17,1,EX-99.1:Third Quarter 2026 Guidance || EX-99.1:(intro) || EX-99.1:Supplemental Financial Informa || EX-99.1:Financial Guidance || EX-99.1:Consolidated Statements of Ope
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-08-05:LLY,0000059478-26-000077,20,3,2,EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:Second-Quarter
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-08-11:GOOGL,0001193125-26-342390,3,3,1,8-K:Item 8.01. Other Events. || 8-K:Item 8.01. Other Events. || 8-K:Item 8.01. Other Events.
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-08-27:NVDA,0001045810-26-000073,47,4,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || EX-99.2:Balance Sheet and Cash Flow || EX-99.1:Data Center || EX-99.1:(intro)
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-09-03:AVGO,0001730168-26-000076,19,4,6,EX-99.1:Third Quarter Fiscal Year 2026 || EX-99.1:Third Quarter Fiscal Year 2026 || EX-99.1:Third Quarter Fiscal Year 2026 || 8-K:Item 8.01 Other Events. || EX-99.1:CONDENSED CONSOLIDATED STATEME
+"기준: 질문에 날짜 포함, 문장+표 조각",2026-10-02:TSLA,0001628280-26-064366,3,1,3,8-K:Item 2.02 Results of Operation || EX-99.1:Q3 2026 || EX-99.1:(intro)
 "기준: 질문에 날짜 포함, 문장+표 조각",2026-10-22:META,0001628280-26-066700,41,8,2,8-K:Item 2.02 Results of Operation || EX-99.1:(intro) || EX-99.1:(1) The third quarter 2026 gen || 8-K:Item 1.01. Entry into a Materi || EX-99.1:(1) The third quarter 2026 gen
 "질문에서 날짜 뺌, 문장+표 조각",2025-12-12:AVGO,0001730168-25-000116,26,5,4,EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:Fiscal Year 2025 Financial Hig || EX-99.1:Fiscal Year 2025 Financial Hig || EX-99.1:(intro) || 8-K:Item 8.01 Other Events.
+"질문에서 날짜 뺌, 문장+표 조각",2026-01-13:JPM,0001628280-26-001902,106,28,5,EX-99.1:JPMORGANCHASE (JPM) || EX-99.1:News Release || EX-99.1:News Release || EX-99.1:News Release || EX-99.1:(intro)
 "질문에서 날짜 뺌, 문장+표 조각",2026-01-14:AVGO,0001193125-26-011731,7,7,1,8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events.
 "질문에서 날짜 뺌, 문장+표 조각",2026-01-29:META,0001628280-26-003832,17,5,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || 8-K:Item 2.02 Results of Operation || EX-99.1:For more information on our no || EX-99.1:For more information on our no
 "질문에서 날짜 뺌, 문장+표 조각",2026-01-29:MSFT,0001193125-26-027198,18,5,2,EX-99.1:INCOME STATEMENTS (In millions || EX-99.1:Business Highlights || EX-99.1:SEGMENT RESULTS (In millions)  || EX-99.1:The following table reconciles || 8-K:Item 2.02. Results of Operatio
@@ -40,12 +46,14 @@
 "질문에서 날짜 뺌, 문장+표 조각",2026-03-05:AVGO,0001730168-26-000011,25,5,3,EX-99.1:First Quarter Fiscal Year 2026 || EX-99.1:First Quarter Fiscal Year 2026 || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:First Quarter Fiscal Year 2026
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-02:TSLA,0001628280-26-022956,3,1,3,8-K:Item 2.02 Results of Operation || EX-99.1:Q1 2026 || EX-99.1:(intro)
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-07:AVGO,0001193125-26-144028,6,1,6,8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi || 8-K:Chief Financial Officer Transi
-"질문에서 날짜 뺌, 문장+표 조각",2026-04-09:AMZN,0001104659-26-041034,45,1,40,EX-99.2:(unaudited) || EX-99.1:Obsess Over Customers || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro)
+"질문에서 날짜 뺌, 문장+표 조각",2026-04-09:AMZN,0001104659-26-041034,45,1,40,EX-99.1:Obsess Over Customers || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro)
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-22:AVGO,0001730168-26-000039,2,1,1,8-K:Item 5.07 Submission of Matter || 8-K:(1)The eight nominees were ele
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-23:TSLA,0001628280-26-026551,40,18,8,EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:F I N A N C I A L S T A T E M 
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-30:GOOGL,0001652044-26-000043,27,1,16,"EX-99.1:Alphabet Announces First Quart || EX-99.1:Alphabet Announces First Quart || EX-99.1:Revenues, Traffic Acquisition  || EX-99.1:Segment Results || EX-99.1:Alphabet Announces First Quart"
+"질문에서 날짜 뺌, 문장+표 조각",2026-04-30:LLY,0000059478-26-000043,19,3,2,EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:First-Quarter Reported Results || EX-99.1:First-Quarter Reported Results
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-30:META,0001628280-26-028364,16,3,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || 8-K:Item 2.02 Results of Operation || EX-99.1:For more information on our no || EX-99.1:For more information on our no
 "질문에서 날짜 뺌, 문장+표 조각",2026-04-30:MSFT,0001193125-26-191457,18,5,1,EX-99.1:Business Highlights || EX-99.1:INCOME STATEMENTS (In millions || EX-99.1:SEGMENT RESULTS (In millions)  || 8-K:Item 2.02. Results of Operatio || EX-99.1:CASH FLOWS STATEMENTS (In mill
+"질문에서 날짜 뺌, 문장+표 조각",2026-05-08:LLY,0000059478-26-000048,9,2,1,"8-K:Item 5.07. Submission of Matte || 8-K:f) By the following vote, a sh || 8-K:g) By the following vote, a sh || 8-K:Item 5.07. Submission of Matte || 8-K:a) The four nominees for direc"
 "질문에서 날짜 뺌, 문장+표 조각",2026-05-15:MSFT,0001193125-26-224155,4,1,4,EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro) || 8-K:Item 5.02. Departure of Direct
 "질문에서 날짜 뺌, 문장+표 조각",2026-06-01:META,0001628280-26-039193,7,6,1,8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:1.Election of Directors || 8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter
 "질문에서 날짜 뺌, 문장+표 조각",2026-06-04:AVGO,0001730168-26-000051,21,5,3,EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:Second Quarter Fiscal Year 202 || EX-99.1:(intro) || EX-99.1:Second Quarter Fiscal Year 202 || EX-99.1:Statements of Cash Flows (IN M
@@ -55,13 +63,16 @@
 "질문에서 날짜 뺌, 문장+표 조각",2026-07-23:TSLA,0001628280-26-049213,42,17,1,EX-99.1:(intro) || EX-99.1:T E S L A S E M I F A C T O R  || EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:T E S L A S E M I F A C T O R 
 "질문에서 날짜 뺌, 문장+표 조각",2026-07-30:META,0001628280-26-050596,16,4,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || 8-K:Item 2.02 Results of Operation || EX-99.1:(1) The second quarter 2026 ge || EX-99.1:For more information on our no
 "질문에서 날짜 뺌, 문장+표 조각",2026-07-30:MSFT,0001193125-26-323632,22,6,4,EX-99.1:INCOME STATEMENTS (In millions || EX-99.1:Fiscal Year 2026 Results || EX-99.1:The following table adjusts fo || EX-99.1:(intro) || EX-99.1:Business Highlights
-"질문에서 날짜 뺌, 문장+표 조각",2026-07-31:AAPL,0000320193-26-000018,9,2,7,"EX-99.1:Statements of Income (In milli || EX-99.1:Statements of Income (In milli || EX-99.1:Balance Sheets (In millions, e || 8-K:Item 2.02 Results of Operation || EX-99.1:CONDENSED CONSOLIDATED STATEME"
+"질문에서 날짜 뺌, 문장+표 조각",2026-07-31:AAPL,0000320193-26-000018,9,2,7,EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:CONDENSED CONSOLIDATED STATEME || 8-K:Item 2.02 Results of Operation || EX-99.1:CONDENSED CONSOLIDATED BALANCE || EX-99.1:CONDENSED CONSOLIDATED STATEME
 "질문에서 날짜 뺌, 문장+표 조각",2026-07-31:AMZN,0001018724-26-000024,30,17,1,EX-99.1:(intro) || EX-99.1:Supplemental Financial Informa || EX-99.1:(intro) || EX-99.1:Third Quarter 2026 Guidance || EX-99.1:(intro)
+"질문에서 날짜 뺌, 문장+표 조각",2026-08-05:LLY,0000059478-26-000077,20,3,2,EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:Lilly shared numerous updates 
 "질문에서 날짜 뺌, 문장+표 조각",2026-08-11:GOOGL,0001193125-26-342390,3,3,1,8-K:Item 8.01. Other Events. || 8-K:Item 8.01. Other Events. || 8-K:Item 8.01. Other Events.
 "질문에서 날짜 뺌, 문장+표 조각",2026-08-27:NVDA,0001045810-26-000073,47,4,1,EX-99.1:(intro) || EX-99.1:Data Center || EX-99.2:Balance Sheet and Cash Flow || EX-99.1:Edge Computing || EX-99.1:Data Center
 "질문에서 날짜 뺌, 문장+표 조각",2026-09-03:AVGO,0001730168-26-000076,19,4,6,EX-99.1:CONDENSED CONSOLIDATED STATEME || EX-99.1:Third Quarter Fiscal Year 2026 || EX-99.1:Third Quarter Fiscal Year 2026 || 8-K:Item 8.01 Other Events. || EX-99.1:CONDENSED CONSOLIDATED STATEME
+"질문에서 날짜 뺌, 문장+표 조각",2026-10-02:TSLA,0001628280-26-064366,3,1,3,8-K:Item 2.02 Results of Operation || EX-99.1:Q3 2026 || EX-99.1:(intro)
 "질문에서 날짜 뺌, 문장+표 조각",2026-10-22:META,0001628280-26-066700,41,8,1,EX-99.1:(intro) || EX-99.1:CFO Outlook Commentary || 8-K:Item 2.02 Results of Operation || EX-99.1:CFO Outlook Commentary || 8-K:Item 2.02 Results of Operation
 "권장: 질문에서 날짜 뺌, 문장 조각만",2025-12-12:AVGO,0001730168-25-000116,9,5,1,EX-99.1:(intro) || 8-K:Item 8.01 Other Events. || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:Quarterly Dividends
+"권장: 질문에서 날짜 뺌, 문장 조각만",2026-01-13:JPM,0001628280-26-001902,54,28,4,EX-99.1:News Release || EX-99.1:News Release || EX-99.1:News Release || EX-99.1:(intro) || EX-99.2:(intro)
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-01-14:AVGO,0001193125-26-011731,7,7,1,8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events. || 8-K:Item 8.01 Other Events.
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-01-29:META,0001628280-26-003832,9,5,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || 8-K:Item 2.02 Results of Operation || EX-99.1:CFO Outlook Commentary || EX-99.1:CFO Outlook Commentary
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-01-29:MSFT,0001193125-26-027198,7,5,1,EX-99.1:Business Highlights || 8-K:Item 2.02. Results of Operatio || EX-99.1:Business Highlights || EX-99.1:(intro) || EX-99.1:(intro)
@@ -75,8 +86,10 @@
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-04-22:AVGO,0001730168-26-000039,1,1,1,8-K:Item 5.07 Submission of Matter
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-04-23:TSLA,0001628280-26-026551,40,18,8,EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:F I N A N C I A L S T A T E M  || EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:T E S L A S E M I – P R O D U  || EX-99.1:F I N A N C I A L S T A T E M 
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-04-30:GOOGL,0001652044-26-000043,13,1,8,EX-99.1:Alphabet Announces First Quart || EX-99.1:Alphabet Announces First Quart || EX-99.1:Segment Results || EX-99.1:Alphabet Announces First Quart || EX-99.1:Segment Results
+"권장: 질문에서 날짜 뺌, 문장 조각만",2026-04-30:LLY,0000059478-26-000043,11,3,2,EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:First-Quarter Reported Results || EX-99.1:First-Quarter Reported Results
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-04-30:META,0001628280-26-028364,8,3,1,EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation || 8-K:Item 2.02 Results of Operation || EX-99.1:CFO Outlook Commentary || EX-99.1:Segment Results
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-04-30:MSFT,0001193125-26-191457,7,5,1,EX-99.1:Business Highlights || 8-K:Item 2.02. Results of Operatio || EX-99.1:(intro) || EX-99.1:Business Highlights || EX-99.1:Non-GAAP Definition
+"권장: 질문에서 날짜 뺌, 문장 조각만",2026-05-08:LLY,0000059478-26-000048,2,2,1,8-K:Item 5.07. Submission of Matte || 8-K:Item 5.07. Submission of Matte
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-05-15:MSFT,0001193125-26-224155,4,1,4,EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro) || 8-K:Item 5.02. Departure of Direct
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-06-01:META,0001628280-26-039193,6,6,1,8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter || 8-K:Item 5.07 Submission of Matter
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-06-04:AVGO,0001730168-26-000051,8,5,1,EX-99.1:(intro) || 8-K:Item 8.01 Other Events. || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro)
@@ -88,7 +101,9 @@
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-07-30:MSFT,0001193125-26-323632,9,6,2,EX-99.1:Fiscal Year 2026 Results || EX-99.1:(intro) || EX-99.1:Business Highlights || EX-99.1:(intro) || EX-99.1:(intro)
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-07-31:AAPL,0000320193-26-000018,3,2,2,8-K:Item 2.02 Results of Operation || EX-99.1:(intro) || EX-99.1:(intro)
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-07-31:AMZN,0001018724-26-000024,18,17,1,EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:Third Quarter 2026 Guidance || EX-99.1:(intro) || EX-99.1:(intro)
+"권장: 질문에서 날짜 뺌, 문장 조각만",2026-08-05:LLY,0000059478-26-000077,12,3,2,EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:Zepbound || EX-99.1:(intro) || EX-99.1:Second-Quarter Reported Result
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-08-11:GOOGL,0001193125-26-342390,3,3,1,8-K:Item 8.01. Other Events. || 8-K:Item 8.01. Other Events. || 8-K:Item 8.01. Other Events.
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-08-27:NVDA,0001045810-26-000073,23,4,1,EX-99.1:(intro) || EX-99.1:Data Center || EX-99.2:Balance Sheet and Cash Flow || EX-99.1:Edge Computing || EX-99.1:Data Center
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-09-03:AVGO,0001730168-26-000076,7,4,2,8-K:Item 8.01 Other Events. || EX-99.1:(intro) || EX-99.1:(intro) || EX-99.1:(intro) || 8-K:Item 2.02 Results of Operation
+"권장: 질문에서 날짜 뺌, 문장 조각만",2026-10-02:TSLA,0001628280-26-064366,2,1,2,8-K:Item 2.02 Results of Operation || EX-99.1:(intro)
 "권장: 질문에서 날짜 뺌, 문장 조각만",2026-10-22:META,0001628280-26-066700,33,8,1,EX-99.1:(intro) || EX-99.1:CFO Outlook Commentary || 8-K:Item 2.02 Results of Operation || EX-99.1:CFO Outlook Commentary || 8-K:Item 2.02 Results of Operation
