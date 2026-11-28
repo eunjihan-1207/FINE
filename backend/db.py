@@ -9,6 +9,7 @@ from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.exc import ArgumentError, NoSuchTableError
 
 from backend.config import Settings
+from backend.vectors import checked_vector
 
 PRICE_ROWS_PER_SIDE = 5
 MAX_FILINGS = 5
@@ -20,6 +21,7 @@ REQUIRED_COLUMN_KEYS = {
     "filings": ("id", "title", "url"),
 }
 KNOWN_EVENT_COLUMNS = ("event_status", "candidate_doc_ids")
+RETURN_COLUMNS = ("ret", "abn_ret", "mkt_ret")
 
 
 class DatabaseConfigurationError(Exception):
@@ -111,6 +113,9 @@ class Database:
                 if field not in table.c:
                     raise DatabaseSchemaError(f"DB에서 events.{field} 컬럼을 찾을 수 없습니다.")
                 columns[field] = table.c[field]
+            for field in RETURN_COLUMNS:
+                if field in table.c:
+                    columns[field] = table.c[field]
         return columns
 
     def events(self, ticker: str | None, limit: int, offset: int) -> list[dict]:
@@ -195,7 +200,78 @@ class Database:
                 break
         return evidence
 
+    def search_chunks(
+        self, ticker: str, reaction_date: date, qvec: list[float], k: int,
+    ) -> list[dict]:
+        vector = checked_vector(qvec, unit_length=True)
+        if not isinstance(ticker, str) or not ticker or type(reaction_date) is not date:
+            raise ValueError("검색에는 티커와 날짜가 필요합니다.")
+        if type(k) is not int or not 1 <= k <= 100:
+            raise ValueError("검색 개수는 1부터 100까지의 정수여야 합니다.")
+        with self.engine.connect() as connection:
+            schema_name = self.settings.database_schema or "public"
+            storage = chunk_storage(connection, schema_name, "text_chunks")
+            accepted_type = connection.execute(text("""
+                SELECT data_type FROM information_schema.columns
+                WHERE table_schema = :schema AND table_name = 'filings'
+                  AND column_name = 'accepted_et'
+            """), {"schema": schema_name}).scalar_one_or_none()
+            if accepted_type != "timestamp with time zone":
+                raise DatabaseSchemaError("검색에는 시간대가 있는 filings.accepted_et이 필요합니다.")
+            quote = connection.dialect.identifier_preparer.quote
+            schema = quote(schema_name)
+            embedding = quote(storage["column"])
+            vector_type = quote(storage["vector_schema"]) + ".vector"
+            distance = f"c.{embedding} OPERATOR({quote(storage['vector_schema'])}.<=>) CAST(:qvec AS {vector_type}(1024))"
+            # Use CAST for named binds. ':reaction_date::date' is not a bind.
+            statement = text(f"""
+                SELECT c.chunk_id, c.doc_id, c.document_key, c.section_title,
+                       c.content, c.source_url,
+                       1 - ({distance}) AS score
+                FROM {schema}.text_chunks c
+                JOIN {schema}.filings f USING (doc_id)
+                WHERE c.chunk_version = 'v2'
+                  AND c.is_boilerplate = false
+                  AND f.ticker = :ticker
+                  AND f.accepted_et < (CAST(:reaction_date AS date) + time '09:30')
+                                       AT TIME ZONE 'America/New_York'
+                  AND f.accepted_et >= (CAST(:reaction_date AS date) - interval '7 days')
+                                        AT TIME ZONE 'America/New_York'
+                ORDER BY {distance}
+                LIMIT :k
+            """)
+            rows = connection.execute(statement, {
+                "ticker": ticker, "reaction_date": reaction_date,
+                "qvec": json.dumps(vector, allow_nan=False), "k": k,
+            }).mappings()
+            return [dict(row) for row in rows]
+
+
+def chunk_storage(connection: Connection, schema: str, table: str) -> dict[str, str]:
+    """Resolve the actual pgvector column without changing the table."""
+    rows = connection.execute(text("""
+        SELECT a.attname, t.typname, a.atttypmod, tn.nspname AS type_schema
+        FROM pg_attribute a
+        JOIN pg_class c ON c.oid = a.attrelid
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_type t ON t.oid = a.atttypid
+        JOIN pg_namespace tn ON tn.oid = t.typnamespace
+        WHERE n.nspname = :schema AND c.relname = :table
+          AND a.attnum > 0 AND NOT a.attisdropped
+    """), {"schema": schema, "table": table}).mappings().all()
+    by_name = {row["attname"]: row for row in rows}
+    for column in ("embedding", "embedding_v2"):
+        row = by_name.get(column)
+        if row and row["typname"] == "vector" and row["atttypmod"] == 1024:
+            return {"column": column, "vector_schema": row["type_schema"]}
+    raise DatabaseSchemaError(f"{table}에 vector(1024) 컬럼이 필요합니다. 승인된 v2 적재를 확인하세요.")
+
 
 def _public_event(row: dict) -> dict:
     row["id"] = str(row["id"])
+    # DB stores fractional returns. The public event contract uses percent.
+    for field in RETURN_COLUMNS:
+        if field in row and row[field] is not None:
+            row[field] = row[field] * 100
+    row["contrib_bp"] = row["contribution"]
     return row
