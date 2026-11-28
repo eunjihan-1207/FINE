@@ -109,7 +109,12 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
             functions = rag_functions()
             query = functions.build_query(event)
             vector = embed_text(query)
-            chunks = db.search_chunks(event["ticker"], event["date"], vector, 5)
+            # rag.py 에 select_chunks 가 있으면 넉넉히 검색한 뒤 이 사건의 후보 공시 조각만 남김
+            select = getattr(functions, "select_chunks", None)
+            count = getattr(functions, "SEARCH_K", 5) if callable(select) else 5
+            chunks = db.search_chunks(event["ticker"], event["date"], vector, count)
+            if callable(select):
+                chunks = select(chunks, candidate_ids)
             doc_ids = list(dict.fromkeys(chunk["doc_id"] for chunk in chunks))
             filings = db.filing_evidence(doc_ids)
             return analyze_rag(event, prices, chunks, filings, generate_text, functions)
