@@ -59,10 +59,15 @@ def api():
             ("doc-1", "ABC 8-K", "https://www.sec.gov/example",
              "An announcement. " + "x" * 1500 + " END OF FULL TEXT"),
         )
+        for field in ("ret", "abn_ret", "mkt_ret"):
+            connection.exec_driver_sql(f"ALTER TABLE events ADD COLUMN {field} NUMERIC")
+        connection.exec_driver_sql(
+            "UPDATE events SET ret = 0.087379, abn_ret = 0.080753, mkt_ret = 0.006626 WHERE event_key = 1"
+        )
     database = Database(engine, settings)
     app = create_app(settings, database=database)
     generate = Mock(side_effect=[Generation("관측한 주가가 하락했습니다.", "test-model"),
-                                 Generation("PASS", "test-model")])
+                                 Generation('{"verdict":"PASS","cause_type":"unknown"}', "test-model")])
     app.dependency_overrides[get_generate] = lambda: generate
     with TestClient(app) as client:
         yield client, generate
@@ -70,11 +75,17 @@ def api():
 
 def test_analyze_uses_prices_precomputed_metrics_and_existing_filings(api):
     client, generate = api
-    response = client.post("/events/1/analyze")
+    response = client.post("/events/1/analyze?mode=baseline")
     assert response.status_code == 200
     data = response.json()
     assert data["event"]["holding_weight"] == 0.12
     assert data["event"]["contribution"] == -0.03
+    assert data["event"]["ret"] == pytest.approx(8.7379)
+    assert data["event"]["abn_ret"] == pytest.approx(8.0753)
+    assert data["event"]["mkt_ret"] == pytest.approx(0.6626)
+    assert data["mode"] == "baseline"
+    assert data["cause_type"] == "unknown"
+    assert len(data["prices"]) == 3
     assert data["model"] == "test-model"
     assert data["analysis"] == "관측한 주가가 하락했습니다."
     assert data["evidence_status"] == "available"
@@ -105,11 +116,12 @@ def test_pending_event_does_not_call_llm(api):
 
 def test_missing_filings_are_reported_without_attributing_a_cause(api):
     client, generate = api
-    response = client.post("/events/3/analyze")
+    response = client.post("/events/3/analyze?mode=baseline")
     assert response.status_code == 200
     data = response.json()
     assert data["filings"] == []
     assert data["evidence_status"] == "insufficient"
+    assert data["cause_type"] == "unknown"
     assert "확인 가능한 공시 근거가 부족하다" in data["analysis"]
     generation_prompt, review_prompt = [call.args[0] for call in generate.call_args_list]
     assert "가격 변동의 원인이나 가설을 제시하지 마세요" in generation_prompt
@@ -123,7 +135,53 @@ def test_health_and_ready_events_do_not_call_llm(api):
     assert [event["id"] for event in client.get("/events?ticker=abc&limit=1").json()] == ["1"]
     assert [event["id"] for event in client.get("/events?limit=1&offset=1").json()] == ["3"]
     assert client.get("/events?limit=101").status_code == 422
+    for _ in range(2):
+        event = client.get("/events?ticker=ABC").json()[0]
+        assert event["ret"] == pytest.approx(8.7379)
+        assert event["contribution"] == -0.03
     generate.assert_not_called()
+
+
+def test_baseline_returns_extracted_cause_without_changing_analysis(api):
+    client, generate = api
+    draft = "실적 발표 내용이 주가 변동과 관련됐을 가능성이 있습니다."
+    generate.side_effect = [
+        Generation(draft, "test-model"),
+        Generation('{"verdict":"PASS","cause_type":"earnings"}', "test-model"),
+    ]
+    response = client.post("/events/1/analyze?mode=baseline")
+    assert response.status_code == 200
+    assert response.json()["cause_type"] == "earnings"
+    assert response.json()["analysis"] == draft
+    assert generate.call_count == 2
+    review_prompt = generate.call_args_list[1].args[0]
+    assert draft in review_prompt
+    assert "cause_type" in review_prompt
+
+
+def test_baseline_without_evidence_keeps_unknown_even_if_model_classifies(api):
+    client, generate = api
+    generate.side_effect = [
+        Generation("주가 변동을 관측했습니다.", "test-model"),
+        Generation('{"verdict":"PASS","cause_type":"earnings"}', "test-model"),
+    ]
+    response = client.post("/events/3/analyze?mode=baseline")
+    assert response.status_code == 200
+    assert response.json()["cause_type"] == "unknown"
+    assert response.json()["evidence_status"] == "insufficient"
+
+
+@pytest.mark.parametrize("review", [
+    "PASS",
+    '["PASS", "earnings"]',
+    '{"verdict":"PASS"}',
+    '{"verdict":"PASS","cause_type":"made_up"}',
+    '{"verdict":"FAIL","cause_type":"earnings"}',
+])
+def test_invalid_baseline_review_or_classification_is_rejected(api, review):
+    client, generate = api
+    generate.side_effect = [Generation("분석문", "test-model"), Generation(review, "test-model")]
+    assert client.post("/events/1/analyze?mode=baseline").status_code == 502
 
 
 def test_server_without_database_configuration():
@@ -146,6 +204,6 @@ def test_failed_grounding_keeps_unverified_analysis_out_of_response(api):
     client, generate = api
     generate.side_effect = [Generation("검증되지 않은 원인입니다.", "test-model"),
                             Generation("FAIL", "test-model")]
-    response = client.post("/events/1/analyze")
+    response = client.post("/events/1/analyze?mode=baseline")
     assert response.status_code == 502
     assert "검증되지 않은 원인입니다." not in response.text

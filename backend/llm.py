@@ -1,15 +1,40 @@
 import logging
+import math
 from dataclasses import dataclass
 from time import monotonic
 
 import httpx
 
 from backend.config import Settings
+from backend.vectors import checked_vector
 
 TIMEOUT_SECONDS = 120
 MAX_INPUT_BYTES = 48_000
 MAX_OUTPUT_TOKENS = 1024
 logger = logging.getLogger(__name__)
+EMBEDDING_MODEL = "bge-m3"
+
+
+def embed(text: str, *, settings: Settings | None = None) -> list[float]:
+    """Embed one retrieval question with the same model used for v2 chunks."""
+    settings = settings or Settings.from_environment()
+    if not isinstance(text, str) or not text.strip() or len(text.encode("utf-8")) > MAX_INPUT_BYTES:
+        raise LLMError("임베딩 질문의 내용과 길이를 확인하세요.")
+    try:
+        with httpx.Client(timeout=TIMEOUT_SECONDS, trust_env=False) as client:
+            response = client.post(settings.ollama_base_url.rstrip("/") + "/api/embed", json={
+                "model": EMBEDDING_MODEL, "input": [text],
+            })
+        response.raise_for_status()
+        data = response.json()
+        vectors = data.get("embeddings") if isinstance(data, dict) else None
+        if not isinstance(vectors, list) or len(vectors) != 1:
+            raise ValueError
+        vector = checked_vector(vectors[0])
+        norm = math.hypot(*vector)
+        return [number / norm for number in vector]
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
+        raise LLMError("Ollama bge-m3에서 유효한 1024차원 임베딩을 받지 못했습니다.") from None
 
 
 class LLMConfigurationError(Exception):

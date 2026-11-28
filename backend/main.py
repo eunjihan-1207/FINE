@@ -1,16 +1,16 @@
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from functools import partial
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend.analysis import analyze
+from backend.analysis import analyze, analyze_rag, rag_functions
 from backend.config import Settings
 from backend.db import Database, DatabaseConfigurationError, DatabaseSchemaError
-from backend.llm import Generation, LLMConfigurationError, LLMError, generate
+from backend.llm import Generation, LLMConfigurationError, LLMError, embed, generate
 
 
 def get_database(request: Request) -> Database:
@@ -23,6 +23,10 @@ def get_database(request: Request) -> Database:
 
 def get_generate(request: Request) -> Callable[[str], Generation]:
     return partial(generate, request.app.state.settings)
+
+
+def get_embed(request: Request) -> Callable[[str], list[float]]:
+    return partial(embed, settings=request.app.state.settings)
 
 
 def create_app(settings: Settings | None = None, *, database: Database | None = None) -> FastAPI:
@@ -89,6 +93,8 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
         event_id: str,
         db: Annotated[Database, Depends(get_database)],
         generate_text: Annotated[Callable[[str], Generation], Depends(get_generate)],
+        embed_text: Annotated[Callable[[str], list[float]], Depends(get_embed)],
+        mode: Literal["rag", "baseline"] = "rag",
     ):
         event = db.event(event_id)
         if event is None:
@@ -99,6 +105,14 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
             )
         candidate_ids = event.pop("candidate_doc_ids")
         prices = db.prices(event["ticker"], event["date"])
+        if mode == "rag":
+            functions = rag_functions()
+            query = functions.build_query(event)
+            vector = embed_text(query)
+            chunks = db.search_chunks(event["ticker"], event["date"], vector, 5)
+            doc_ids = list(dict.fromkeys(chunk["doc_id"] for chunk in chunks))
+            filings = db.filing_evidence(doc_ids)
+            return analyze_rag(event, prices, chunks, filings, generate_text, functions)
         filings = db.filing_evidence(candidate_ids)
         return analyze(event, prices, filings, generate_text)
 
