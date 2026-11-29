@@ -48,7 +48,7 @@ def test_gemini_sends_same_prompt_through_mock_sdk(monkeypatch):
     genai = SimpleNamespace(
         Client=Mock(return_value=client),
         errors=SimpleNamespace(APIError=RuntimeError),
-        types=SimpleNamespace(HttpOptions=dict, GenerateContentConfig=dict),
+        types=SimpleNamespace(HttpOptions=dict, HttpRetryOptions=dict, GenerateContentConfig=dict),
     )
     monkeypatch.setitem(sys.modules, "google", SimpleNamespace(genai=genai))
     monkeypatch.setitem(sys.modules, "google.genai", genai)
@@ -59,3 +59,71 @@ def test_gemini_sends_same_prompt_through_mock_sdk(monkeypatch):
     assert call.call_args.kwargs["contents"] == "shared prompt"
     assert call.call_args.kwargs["model"] == "model"
     ollama.assert_not_called()
+
+
+def test_gemini_receives_the_requested_json_schema(monkeypatch):
+    genai = pytest.importorskip("google.genai")
+
+    client = MagicMock()
+    call = client.__enter__.return_value.models.generate_content
+    call.return_value = SimpleNamespace(
+        text='{"cause_type":"unknown","points":[]}', model_version="mock-model",
+        usage_metadata=None,
+    )
+    monkeypatch.setattr(genai, "Client", Mock(return_value=client))
+    schema = {
+        "type": "object", "properties": {"cause_type": {"type": "string"}},
+        "required": ["cause_type"],
+    }
+    settings = Settings(llm_provider="gemini", gemini_api_key="fake-key", gemini_model="mock-model")
+    generate(settings, "test prompt", schema=schema)
+    config = call.call_args.kwargs["config"]
+    assert config.response_mime_type == "application/json"
+    assert config.response_json_schema == schema
+
+
+@pytest.mark.parametrize("status,failures,expected_calls,succeeds", [
+    (503, 1, 2, True),
+    (503, 99, 3, False),
+    (400, 99, 1, False),
+])
+def test_gemini_recovers_from_temporary_errors_with_bounded_retries(
+    monkeypatch, status, failures, expected_calls, succeeds,
+):
+    genai = pytest.importorskip("google.genai")
+
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        if len(calls) <= failures:
+            return httpx.Response(status, json={
+                "error": {"code": status, "message": "test upstream failure",
+                          "status": "UNAVAILABLE" if status == 503 else "INVALID_ARGUMENT"},
+            })
+        return httpx.Response(200, json={
+            "candidates": [{"content": {"role": "model", "parts": [{"text": "analysis"}]},
+                            "finishReason": "STOP"}],
+            "modelVersion": "mock-model",
+        })
+
+    transport = httpx.Client(transport=httpx.MockTransport(respond))
+    real_client = genai.Client
+
+    def offline_client(**kwargs):
+        options = kwargs["http_options"]
+        options.httpx_client = transport
+        if options.retry_options is not None:
+            options.retry_options.initial_delay = 0.001
+            options.retry_options.max_delay = 0.001
+            options.retry_options.jitter = 0
+        return real_client(**kwargs)
+
+    monkeypatch.setattr(genai, "Client", offline_client)
+    settings = Settings(llm_provider="gemini", gemini_api_key="fake-key", gemini_model="mock-model")
+    if succeeds:
+        assert generate(settings, "test prompt").text == "analysis"
+    else:
+        with pytest.raises(LLMError):
+            generate(settings, "test prompt")
+    assert len(calls) == expected_calls

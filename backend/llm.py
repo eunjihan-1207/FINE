@@ -113,14 +113,21 @@ def _gemini(settings: Settings, prompt: str, schema: dict | None = None) -> tupl
         with genai.Client(
             vertexai=False,
             api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(timeout=TIMEOUT_SECONDS * 1000),
+            http_options=types.HttpOptions(
+                timeout=TIMEOUT_SECONDS * 1000,
+                retry_options=types.HttpRetryOptions(
+                    attempts=3, initial_delay=2, max_delay=8, exp_base=2,
+                    http_status_codes=[408, 429, 500, 502, 503, 504],
+                ),
+            ),
         ) as client:
             response = client.models.generate_content(
                 model=settings.gemini_model,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS,
-                    **({"response_mime_type": "application/json", "temperature": 0} if schema else {}),
+                    **({"response_mime_type": "application/json", "response_json_schema": schema,
+                        "temperature": 0} if schema else {}),
                 ),
             )
         if response is None:

@@ -48,6 +48,8 @@ def build_graph(db, embed_text, generate_text):
         event = db.event(state["event_id"])
         if event is None:
             raise LookupError(f"이벤트를 찾을 수 없음: {state['event_id']}")
+        if event["event_status"] != "ready":
+            raise LookupError(f"이벤트 계산이 완료되어야 분석할 수 있습니다. 현재 상태는 {event['event_status']}입니다.")
         candidate_ids = event.pop("candidate_doc_ids")
         return {"event": event, "candidate_ids": candidate_ids, "attempts": 0, "feedback": "",
                 "prices": db.prices(event["ticker"], event["date"]), "trace": ["사건 조회"]}
