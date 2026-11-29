@@ -147,11 +147,11 @@ def test_baseline_returns_extracted_cause_without_changing_analysis(api):
     draft = "실적 발표 내용이 주가 변동과 관련됐을 가능성이 있습니다."
     generate.side_effect = [
         Generation(draft, "test-model"),
-        Generation('{"verdict":"PASS","cause_type":"earnings"}', "test-model"),
+        Generation('{"verdict":"PASS","cause_type":"filing"}', "test-model"),
     ]
     response = client.post("/events/1/analyze?mode=baseline")
     assert response.status_code == 200
-    assert response.json()["cause_type"] == "earnings"
+    assert response.json()["cause_type"] == "filing"
     assert response.json()["analysis"] == draft
     assert generate.call_count == 2
     review_prompt = generate.call_args_list[1].args[0]
@@ -163,7 +163,7 @@ def test_baseline_without_evidence_keeps_unknown_even_if_model_classifies(api):
     client, generate = api
     generate.side_effect = [
         Generation("주가 변동을 관측했습니다.", "test-model"),
-        Generation('{"verdict":"PASS","cause_type":"earnings"}', "test-model"),
+        Generation('{"verdict":"PASS","cause_type":"filing"}', "test-model"),
     ]
     response = client.post("/events/3/analyze?mode=baseline")
     assert response.status_code == 200
@@ -173,10 +173,10 @@ def test_baseline_without_evidence_keeps_unknown_even_if_model_classifies(api):
 
 @pytest.mark.parametrize("review", [
     "PASS",
-    '["PASS", "earnings"]',
+    '["PASS", "filing"]',
     '{"verdict":"PASS"}',
     '{"verdict":"PASS","cause_type":"made_up"}',
-    '{"verdict":"FAIL","cause_type":"earnings"}',
+    '{"verdict":"FAIL","cause_type":"filing"}',
 ])
 def test_invalid_baseline_review_or_classification_is_rejected(api, review):
     client, generate = api

@@ -20,7 +20,7 @@ def rag_api(monkeypatch):
         build_query=Mock(return_value="ABC 주가가 급등한 원인은 무엇인가"),
         build_prompt=Mock(return_value="bounded evidence prompt"),
         parse_answer=Mock(return_value={
-            "cause_type": "earnings", "summary": "실적 공시에서 근거를 확인했습니다.",
+            "cause_type": "filing", "summary": "실적 공시에서 근거를 확인했습니다.",
             "cited_chunk_ids": ["chunk-1"],
         }),
     )
@@ -56,7 +56,7 @@ def test_default_mode_searches_top_five_and_returns_citations(rag_api):
     assert result.status_code == 200
     body = result.json()
     assert body["mode"] == "rag"
-    assert body["cause_type"] == "earnings"
+    assert body["cause_type"] == "filing"
     assert body["analysis"] == "실적 공시에서 근거를 확인했습니다."
     assert body["event"]["contribution"] == 54.6
     assert body["prices"][0]["value"] == 100
@@ -87,9 +87,9 @@ def test_no_chunks_skips_prompt_generation_and_llm(rag_api):
 
 @pytest.mark.parametrize("answer", [
     {"cause_type": "made_up", "summary": "내용", "cited_chunk_ids": ["chunk-1"]},
-    {"cause_type": "earnings", "summary": "내용", "cited_chunk_ids": ["invented"]},
-    {"cause_type": "earnings", "summary": "내용", "cited_chunk_ids": []},
-    {"cause_type": "earnings", "summary": "", "cited_chunk_ids": ["chunk-1"]},
+    {"cause_type": "filing", "summary": "내용", "cited_chunk_ids": ["invented"]},
+    {"cause_type": "filing", "summary": "내용", "cited_chunk_ids": []},
+    {"cause_type": "filing", "summary": "", "cited_chunk_ids": ["chunk-1"]},
 ])
 def test_invalid_parsed_answers_do_not_escape(rag_api, answer):
     client, db, functions, generate, embedding = rag_api
@@ -113,12 +113,13 @@ def test_invalid_mode_is_rejected(rag_api):
     assert client.post("/events/event-1/analyze?mode=other").status_code == 422
 
 
-def test_failed_review_keeps_rag_analysis_out_of_response(rag_api):
+def test_failed_review_is_reported_with_the_analysis(rag_api):
     client, db, functions, generate, embedding = rag_api
-    generate.side_effect = [Generation("draft", "model"), Generation("FAIL", "model")]
+    generate.side_effect = [Generation("draft", "model"),
+                            Generation('{"verdict":"FAIL","reason":"수치 불일치"}', "model")]
     result = client.post("/events/event-1/analyze")
-    assert result.status_code == 502
-    assert "실적 공시에서 근거를 확인했습니다." not in result.text
+    assert result.status_code == 200
+    assert result.json()["review"] == {"verdict": "FAIL", "reason": "수치 불일치"}
 
 
 def test_bge_embedding_is_normalized_even_for_gemini_generation(monkeypatch):

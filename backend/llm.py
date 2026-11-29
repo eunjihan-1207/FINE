@@ -8,9 +8,10 @@ import httpx
 from backend.config import Settings
 from backend.vectors import checked_vector
 
-TIMEOUT_SECONDS = 120
+TIMEOUT_SECONDS = 300
 MAX_INPUT_BYTES = 48_000
 MAX_OUTPUT_TOKENS = 1024
+GEMINI_MAX_OUTPUT_TOKENS = 4096  # 생각 토큰이 출력 한도에 포함되는 모델에서 JSON이 잘리지 않게 함
 logger = logging.getLogger(__name__)
 EMBEDDING_MODEL = "bge-m3"
 
@@ -51,16 +52,17 @@ class Generation:
     model: str
 
 
-def generate(settings: Settings, prompt: str) -> Generation:
+def generate(settings: Settings, prompt: str, *, schema: dict | None = None) -> Generation:
+    """schema(JSON 스키마)를 주면 그 형식의 JSON만 출력하게 하고 temperature 0으로 호출한다."""
     if len(prompt.encode("utf-8")) > MAX_INPUT_BYTES:
         raise LLMError("LLM 입력이 길이 제한을 초과했습니다.")
     started = monotonic()
     provider = settings.llm_provider
     try:
         if provider == "ollama":
-            result, output_tokens = _ollama(settings, prompt)
+            result, output_tokens = _ollama(settings, prompt, schema)
         elif provider == "gemini":
-            result, output_tokens = _gemini(settings, prompt)
+            result, output_tokens = _gemini(settings, prompt, schema)
         else:
             raise LLMConfigurationError("LLM_PROVIDER는 ollama 또는 gemini여야 합니다.")
         if not isinstance(result.text, str) or not result.text.strip():
@@ -73,7 +75,7 @@ def generate(settings: Settings, prompt: str) -> Generation:
     return Generation(result.text.strip(), result.model)
 
 
-def _ollama(settings: Settings, prompt: str) -> tuple[Generation, int | None]:
+def _ollama(settings: Settings, prompt: str, schema: dict | None = None) -> tuple[Generation, int | None]:
     if not settings.ollama_model:
         raise LLMConfigurationError("OLLAMA_MODEL을 설정하세요.")
     url = settings.ollama_base_url.rstrip("/") + "/api/generate"
@@ -83,7 +85,8 @@ def _ollama(settings: Settings, prompt: str) -> tuple[Generation, int | None]:
                 "model": settings.ollama_model,
                 "prompt": prompt,
                 "stream": False,
-                "options": {"num_predict": MAX_OUTPUT_TOKENS},
+                "options": {"num_predict": MAX_OUTPUT_TOKENS, **({"temperature": 0} if schema else {})},
+                **({"format": schema} if schema else {}),
             })
         response.raise_for_status()
         data = response.json()
@@ -97,7 +100,7 @@ def _ollama(settings: Settings, prompt: str) -> tuple[Generation, int | None]:
         raise LLMError("Ollama에서 분석 응답을 받지 못했습니다.") from None
 
 
-def _gemini(settings: Settings, prompt: str) -> tuple[Generation, int | None]:
+def _gemini(settings: Settings, prompt: str, schema: dict | None = None) -> tuple[Generation, int | None]:
     if not settings.gemini_api_key or not settings.gemini_model:
         raise LLMConfigurationError("GEMINI_API_KEY와 GEMINI_MODEL을 설정하세요.")
     try:
@@ -115,7 +118,10 @@ def _gemini(settings: Settings, prompt: str) -> tuple[Generation, int | None]:
             response = client.models.generate_content(
                 model=settings.gemini_model,
                 contents=prompt,
-                config=types.GenerateContentConfig(max_output_tokens=MAX_OUTPUT_TOKENS),
+                config=types.GenerateContentConfig(
+                    max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS,
+                    **({"response_mime_type": "application/json", "temperature": 0} if schema else {}),
+                ),
             )
         if response is None:
             raise LLMError("Gemini가 빈 응답을 반환했습니다.")

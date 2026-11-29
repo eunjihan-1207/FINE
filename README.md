@@ -61,17 +61,19 @@ curl -X POST 'http://127.0.0.1:8000/events/EVENT_ID/analyze?mode=rag'
 
 `baseline`은 기존 자유 서술형 분석을 유지합니다. 기존 근거 검토 요청에서 분석문과 공시 발췌를 함께 보고 `cause_type`도 추출하며, RAG와 같은 원인 유형 목록을 사용합니다. 공시 발췌가 없으면 `unknown`을 반환하고 공시 근거가 부족하다고 표시합니다. `evidence`는 빈 목록입니다.
 
-이벤트가 없으면 HTTP 404를, 계산을 마치지 않았으면 HTTP 409를, 모델 호출이나 근거 검토가 실패하면 HTTP 502를 반환합니다.
+이벤트가 없으면 HTTP 404를, 계산을 마치지 않았으면 HTTP 409를, 모델 호출이 실패하거나 `baseline`의 근거 검토가 실패하면 HTTP 502를 반환합니다. `rag`의 검토 결과는 응답의 `review`(`verdict`, `reason`)에 담고 분석문은 그대로 반환합니다.
 
 ## RAG 연결
 
-혜민님이 작성하는 `backend/rag.py`에는 `build_query(event)`, `build_prompt(event, prices, chunks)`, `parse_answer(text)`가 필요합니다. 백엔드는 RAG 요청을 받을 때 이 모듈을 읽습니다. 모듈이 준비되기 전에도 서버와 `baseline`은 동작하며, `rag` 요청에는 HTTP 503으로 연결 대기 사유를 반환합니다.
+혜민님이 작성하는 `backend/rag.py`에는 `build_query(event)`, `build_prompt(event, prices, chunks)`, `parse_answer(text, chunks, event)`가 필요합니다. `ANSWER_SCHEMA`(출력 JSON 스키마)와 `no_evidence_result(event)`가 있으면 함께 사용합니다. 백엔드는 RAG 요청을 받을 때 이 모듈을 읽습니다. 모듈이 준비되기 전에도 서버와 `baseline`은 동작하며, `rag` 요청에는 HTTP 503으로 연결 대기 사유를 반환합니다.
 
 검색 함수는 `Database.search_chunks(ticker, reaction_date, qvec, k)`입니다. 질문 임베딩은 `backend.llm.embed(text)`로 생성하며, 앱 내부에서는 환경 설정과 함께 호출합니다. 임베딩은 1,024차원과 유한한 숫자를 검증한 뒤 길이 1로 정규화합니다.
 
+`backend/rag.py`에 `select_chunks`가 있으면 조각을 `SEARCH_K`개 검색한 뒤 이벤트의 `candidate_doc_ids`에 속한 조각만 상위 5개로 남깁니다. 7일 범위의 조각을 그대로 쓰면 며칠 전 공시를 원인으로 드는 문제가 있었습니다. 근거와 수치는 `eval/README.md`에 있습니다.
+
 검색은 v2 문장 조각 중 잡음 표시가 없는 조각을 대상으로 합니다. 같은 종목의 공시에서 사건 당일 뉴욕시간 09:30 이전, 7일 전 뉴욕시간 00:00 이후의 조각을 코사인 유사도 순으로 5개 반환합니다. 실제 `vector(1024)` 컬럼을 확인해 `embedding` 또는 `embedding_v2`를 선택합니다.
 
-`chunks`는 `chunk_id`, `doc_id`, `document_key`, `section_title`, `content`, `source_url`, `score`를 담은 객체 목록입니다. `parse_answer`는 `cause_type`, `summary`, `cited_chunk_ids`를 담은 객체를 반환해야 합니다. 백엔드는 유형과 인용 ID를 검증하고, 같은 모델에 근거 검토를 요청합니다.
+`chunks`는 `chunk_id`, `doc_id`, `document_key`, `section_title`, `content`, `source_url`, `score`를 담은 객체 목록입니다. `parse_answer`는 `cause_type`, `summary`, `cited_chunk_ids`를 담은 객체를 반환해야 합니다. 백엔드는 유형과 인용 ID를 검증하고, 같은 모델에 근거 검토를 요청합니다. 원인 유형은 `labels.cause_type`과 같은 `filing`, `market`, `unknown`입니다.
 
 조각이 없으면 답변 생성 모델을 호출하지 않고 `analysis="확인된 공시 근거 없음"`, `cause_type="unknown"`, `evidence_status="insufficient"`를 반환합니다. 이때 모델은 `null`입니다. 조각이 있으면 `evidence`에 본문 앞 400자, 출처, 점수, 실제 인용 여부를 담습니다.
 
@@ -98,3 +100,12 @@ python -m pytest backend/tests -q
 ```
 
 테스트는 메모리 DB와 모의 LLM을 사용합니다.
+
+## 화면과 평가
+
+Streamlit 화면, 평가 방법과 결과는 `eval/README.md`에 정리했습니다.
+
+```sh
+python -m pip install -r frontend/requirements.txt
+python -m streamlit run frontend/app.py
+```
