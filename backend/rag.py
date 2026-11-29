@@ -155,13 +155,14 @@ def relation_sentence(event: dict) -> str:
     return f"위 공시 내용이 급변일 주가 {move}{f'({ret})' if ret else ''}과 관련됐을 가능성이 있습니다."
 
 
-def parse_answer(text: str, chunks: list[dict], event: dict | None = None) -> dict:
+def parse_answer(text: str, chunks: list[dict], event: dict | None = None, drop_unverified: bool = False) -> dict:
     """LLM 출력(JSON)을 브리핑으로 정리.
     반환: {cause_type, summary, cited_chunk_ids, parsed, number_check:{total, matched}}
     - 문장마다 근거 번호를 붙이고, 관련성 문장은 고정 문구로 덧붙임
     - 글자가 깨진 문장, 근거 번호가 없는 문장은 버림
     - number_check: 브리핑에 나온 금액·비율 중 인용한 조각에 실제로 있는 것의 수 (단위 환산은 같은 값으로 봄)
-    - JSON이 깨졌으면 parsed=False 로 두고 원인을 제시하지 않음"""
+    - JSON이 깨졌으면 parsed=False 로 두고 원인을 제시하지 않음
+    - drop_unverified=True 이면 근거에 없는 숫자가 든 문장은 브리핑에서 뺌 (뺀 개수는 dropped)"""
     empty = {"total": 0, "matched": 0}
     raw = (text or "").strip()
     data = None
@@ -180,7 +181,7 @@ def parse_answer(text: str, chunks: list[dict], event: dict | None = None) -> di
     if cause not in CAUSE_TYPES:
         cause = "unknown"
     points = data.get("points") if isinstance(data.get("points"), list) else []
-    sentences, cited, total, matched = [], [], 0, 0
+    sentences, cited, total, matched, dropped = [], [], 0, 0, 0
     for point in points:
         if not isinstance(point, dict):
             continue
@@ -194,7 +195,11 @@ def parse_answer(text: str, chunks: list[dict], event: dict | None = None) -> di
         body = re.sub(r"[\s.。．]+$", "", body)
         allowed = _quantities(chunk_body(chunks[n - 1])) + (_quantities(" ".join(event_facts(event))) if event else [])
         found = _quantities(body)
-        total += len(found); matched += sum(any(_same(q, ok) for ok in allowed) for q in found)
+        good = sum(any(_same(q, ok) for ok in allowed) for q in found)
+        if drop_unverified and good < len(found):
+            dropped += 1
+            continue
+        total += len(found); matched += good
         sentences.append(f"{body} [{n}].")
         if n not in cited: cited.append(n)
     if cause != "filing" or not sentences:
@@ -203,7 +208,7 @@ def parse_answer(text: str, chunks: list[dict], event: dict | None = None) -> di
                 "cited_chunk_ids": [], "parsed": True, "number_check": empty}
     summary = " ".join(sentences) + " " + (relation_sentence(event) if event else "위 공시 내용이 주가 변동과 관련됐을 가능성이 있습니다.")
     return {"cause_type": "filing", "summary": summary, "cited_chunk_ids": [chunks[n - 1]["chunk_id"] for n in cited],
-            "parsed": True, "number_check": {"total": total, "matched": matched}}
+            "parsed": True, "number_check": {"total": total, "matched": matched}, "dropped": dropped}
 
 
 def no_evidence_result(event: dict) -> dict:

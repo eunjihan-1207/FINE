@@ -299,7 +299,7 @@ def _row(record: dict, gold_numbers: dict[str, list] | None = None) -> dict:
     cited = [e for e in evidence if e.get("cited")]
     check = result.get("number_check") or {}
     cause = result.get("cause_type", "") if ok else ""
-    row = {"event_id": record["event_id"], "group": group, "system": record["system"], "mode": record["mode"], "status": record["status"],
+    row = {"event_id": record["event_id"], "group": group, "split": label.get("split", ""), "system": record["system"], "mode": record["mode"], "status": record["status"],
            "seconds": record["seconds"], "gold_cause": label["cause_type"], "cause_type": cause,
            "n_points": len(_sentences(record)) if ok and record["mode"] != "baseline" else "",
            "review": ((result.get("review") or {}).get("verdict") or "") if ok else "",
@@ -370,6 +370,18 @@ def report() -> None:
         if human:
             same = sum(VERDICTS[int(a) - 1] == b for a, b in human)
             out += ["", f"사람 판정과 모델 판정의 일치: {cell(same, len(human))} (사람이 확인한 문장 {len(human)}개)"]
+    # dev / test 구분: labels 의 split 칸. 설정(검색 범위, 프롬프트)은 전체 사건을 보고 고쳤으므로 test 도 순수한 미공개 결과는 아님
+    splits = sorted({r["split"] for r in rows if r["split"]})
+    if len(splits) > 1:
+        out += ["", "## dev / test 구분 (정답 공시 있는 사건)", "", "| 방식 | 구분 | 건수 | 응답 없음 | 공시 수치 수 평균 | 공시 수치 없는 브리핑 | 수치 일치 |", "|---|---|---|---|---|---|---|"]
+        for s in systems:
+            for sp in splits:
+                rs = [r for r in rows if r["system"] == s and r["group"] == "pos" and r["split"] == sp]
+                nums = [f(r["filing_numbers"]) for r in rs if r["filing_numbers"] != ""]
+                if rs:
+                    out.append(f"| {s} | {sp} | {len(rs)} | {cell(sum(r['status'] != 'ok' for r in rs), len(rs))} | "
+                               f"{(sum(nums) / len(nums)) if nums else 0:.2f} | {cell(sum(x == 0 for x in nums), len(nums))} | "
+                               f"{cell(sum(f(r['num_matched']) for r in rs), sum(f(r['num_total']) for r in rs))} |")
     out += ["", "## 틀린 사건", "", "| 사건 | 대상 | 방식 | 유형 | 브리핑 앞부분 |", "|---|---|---|---|---|"]
     out += [f"| {r['event_id']} | {GROUP_LABEL[r['group']]} | {r['system']} | {r['stage']} | {r['analysis'][:90].replace('|', '/')} |"
             for r in rows if r["stage"] not in ("성공", "")]

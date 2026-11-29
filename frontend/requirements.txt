@@ -2,3 +2,4 @@
 streamlit>=1.40
 pandas>=2
 altair>=5
+langgraph>=0.2

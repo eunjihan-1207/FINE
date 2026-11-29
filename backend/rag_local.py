@@ -41,18 +41,29 @@ def list_gemini_models(settings: Settings) -> list[str]:
 
 def run(event_id: str, provider: str | None = None, model: str | None = None, mode: str = "rag") -> dict:
     """mode 는 'rag'(조각 검색) 또는 'baseline'(공시 앞 1,000자). provider 는 'ollama' 또는 'gemini' (없으면 .env 설정)
-    mode 가 'rag7d' 이면 후보 공시로 좁히지 않고 7일 범위 그대로 검색한다 (평가에서 비교용)"""
+    mode 가 'rag7d' 이면 후보 공시로 좁히지 않고 7일 범위 그대로 검색한다 (평가에서 비교용)
+    'rag' 는 backend/graph.py 의 LangGraph 흐름으로 실행한다 (langgraph 가 없으면 analyze_rag 를 직접 호출)"""
     settings, db = _backend()
     if provider:
         settings = replace(settings, llm_provider=provider)
     if model:
         settings = replace(settings, **{"gemini_model" if settings.llm_provider == "gemini" else "ollama_model": model})
+    generate_text = partial(generate, settings)
+    if mode == "rag":
+        try:
+            from backend.graph import run_graph          # LangGraph 가 설치돼 있으면 그래프로 실행
+        except ImportError:
+            run_graph = None
+        if run_graph is not None:
+            try:
+                return run_graph(db, partial(embed, settings=settings), generate_text, event_id)
+            except LookupError as error:
+                raise SystemExit(str(error)) from None
     event = db.event(event_id)
     if event is None:
         raise SystemExit(f"이벤트를 찾을 수 없음: {event_id}")
     candidate_ids = event.pop("candidate_doc_ids")
     prices = db.prices(event["ticker"], event["date"])
-    generate_text = partial(generate, settings)
     if mode == "baseline":
         return analyze(event, prices, db.filing_evidence(candidate_ids), generate_text)
     query = rag.build_query(event)
@@ -81,6 +92,9 @@ def main() -> None:
     for line in rag.event_facts(event): print("  ", line)
     print("\n[원인 유형]", result["cause_type"], "| 근거 상태:", result["evidence_status"], "| 모델:", result["model"])
     print("\n[브리핑]\n" + result["analysis"])
+    if result.get("trace"): print("\n[실행 경로]\n  " + "\n  → ".join(result["trace"]))
+    review = result.get("review") or {}
+    if review: print("\n[검토]", review.get("verdict"), review.get("reason") or "")
     check = result.get("number_check") or {}
     if check.get("total"): print(f"\n[수치 대조] 브리핑의 숫자 {check['total']}개 중 {check['matched']}개가 인용 조각·사건 수치와 일치")
     print("\n[근거 조각]")

@@ -7,6 +7,7 @@
 | 파일 | 역할 |
 |---|---|
 | `backend/rag.py` | 검색 질문, 후보 공시 선별, 프롬프트, 모델 출력 정리, 보류 규칙. DB와 모델을 부르지 않는 함수만 둠 |
+| `backend/graph.py` | 위 함수들을 LangGraph 로 연결. 분기(근거 없음 → 보류), 재시도(출력 형식 오류·수치 불일치 → 재작성), 실행 경로 기록 |
 | `backend/rag_local.py` | 서버 없이 사건 한 건을 실행. 화면과 평가가 공통으로 사용. 호출마다 모델(Ollama, Gemini) 선택 가능 |
 | `frontend/app.py` | Streamlit 화면. 사건 선택, 수치 표, 주가 그래프(종목·IVV), 브리핑, 근거 조각, 검토 결과 |
 | `eval/run_eval.py` | 평가 대상 구성, 실행, 문장 판정, 요약 |
@@ -23,6 +24,23 @@
 5. 조각이 있으면 모델이 JSON만 출력: 원인 유형(filing, market, unknown)과 사실 문장 최대 4개, 문장마다 근거 번호 1개
 6. 코드가 브리핑 조립: 문장 끝에 `[번호]`, 마지막에 고정 문구 "위 공시 내용이 급변일 주가 급등(+8.74%)과 관련됐을 가능성이 있습니다."
 7. 같은 모델이 근거와 대조해 PASS/FAIL과 사유를 반환. 결과는 응답에 함께 표시
+
+### LangGraph 구성 (`backend/graph.py`)
+
+```
+사건 조회 → 공시 조각 검색 ─(후보 공시 조각 없음)→ 보류 ──────────────→ 완료
+                          └(있음)→ 브리핑 작성 ─(형식 오류·수치 불일치, 1회)→ 재작성 요청 → 브리핑 작성
+                                              ├(인용 있음)→ 검토 ─(FAIL, 재작성 기회 남음)→ 재작성 요청 → 브리핑 작성
+                                              │                └→ 완료
+                                              └(인용 없음)→ 완료
+```
+
+- 재작성은 사건당 1회. 검토 FAIL이면 검토 모델이 적은 사유를 프롬프트에 붙여 다시 쓰게 함 (예: 2026-08-27 NVDA의 "2주 차" 오역)
+- 재작성 뒤에도 근거에 없는 숫자가 든 문장은 브리핑에서 제외
+- 실행한 단계는 결과의 `trace`에 남기고 화면에 "실행 경로"로 표시
+- 모델이 도구를 고르는 방식은 아님. 분기와 재시도는 코드 규칙으로 결정
+- 4번의 평가는 그래프로 옮기기 전 `analysis.analyze_rag` 경로로 실행. 같은 함수를 쓰며, 차이는 수치 불일치·검토 FAIL 시 재작성과 문장 제외가 추가된 점. 4번 수치는 재작성이 없는 상태의 값
+- 서버(`main.py`)의 `mode=rag`는 `analyze_rag`를 그대로 사용. 그래프는 화면과 `rag_local`에서 사용
 
 모델에 맡기지 않고 코드로 처리하는 것: 수익률·기여도 수치와 단위, 인용 번호와 조각 연결, 관련성 문장, 글자가 깨진 문장 제거, 브리핑 수치와 근거 수치 대조.
 
@@ -146,6 +164,7 @@ python -m pip install -r frontend/requirements.txt -r backend/requirements-gemin
 python -m backend.rag_local 2026-08-27:NVDA                       # 한 건 실행 (.env 의 모델)
 python -m backend.rag_local 2026-08-27:NVDA gemini gemini-3.5-flash-lite
 python -m streamlit run frontend/app.py                            # 화면
+python -m backend.graph                                            # LangGraph 구성도(mermaid) 출력
 
 python -m eval.run_eval build                                      # 평가 대상 구성
 python -m eval.run_eval run baseline:gemini:gemini-3.5-flash-lite rag:gemini:gemini-3.5-flash-lite
@@ -163,4 +182,5 @@ python -m eval.run_eval report                                     # eval/output
 - 기존 방식 문장 재판정, qwen 조각 검색 문장 판정
 - 데모 사건 점검: 2026-08-27 NVDA는 flash-lite에서 오역이 나온 사건
 - 화면의 근거 조각 앞머리(`[NVDA · 8-K …]`) 정리
-- LangGraph로 단계 구성 (수업 요구 시)
+- 서버(`main.py`)의 `mode=rag`를 그래프 실행으로 교체
+- 중간발표 계획 중 미구현: 뉴스 검색, BM25 결합과 reranker, 표 조각 검색, 날짜 단위 포트폴리오 화면, 범용 LLM과의 비교

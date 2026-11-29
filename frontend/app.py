@@ -210,6 +210,8 @@ if rag_result:
     check = rag_result.get("number_check") or {}
     if check.get("total"):
         st.caption(f"수치 대조: 브리핑에 나온 숫자 {check['total']}개 중 {check['matched']}개가 인용한 조각·사건 수치와 일치")
+    if rag_result.get("trace"):
+        st.caption("실행 경로 (LangGraph): " + " → ".join(rag_result["trace"]))
     evidence = rag_result["evidence"]
     st.markdown(f"**근거 조각 {len(evidence)}개** (검색 질문: {rag_result.get('query', '')})")
     if not evidence:
