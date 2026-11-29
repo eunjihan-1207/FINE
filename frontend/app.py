@@ -172,13 +172,14 @@ if prices:
 # ---------------------------------------------------------------- 분석 실행
 results = st.session_state.setdefault("results", {})
 left, right = st.columns(2)
+st.caption(f"선택한 모델: {model_name}")
 run_rag = left.button("브리핑 생성 (조각 검색)", type="primary", use_container_width=True)
 run_base = right.button("기존 방식으로 생성 (공시 앞 1,000자)", use_container_width=True)
 
 if run_rag:
     with st.spinner("공시 조각을 검색하고 브리핑을 쓰는 중입니다 (1~2분)"):
         try:
-            results[("rag", event_id)] = analyze_rag(event_id, provider, model_name)
+            results[("rag", event_id, model_name)] = analyze_rag(event_id, provider, model_name)
         except LLMError as error:
             st.warning(f"브리핑을 내보내지 않았습니다. ({error})")
         except Exception as error:
@@ -186,14 +187,14 @@ if run_rag:
 if run_base:
     with st.spinner("기존 방식으로 분석 중입니다 (1~3분)"):
         try:
-            results[("baseline", event_id)] = analyze_baseline(event_id, provider, model_name)
+            results[("baseline", event_id, model_name)] = analyze_baseline(event_id, provider, model_name)
         except LLMError as error:
             st.warning(f"기존 방식: 검토 단계를 통과하지 못했습니다. ({error})")
         except Exception as error:
             st.error(f"기존 방식 실패: {error}")
 
-rag_result = results.get(("rag", event_id))
-base_result = results.get(("baseline", event_id))
+rag_result = results.get(("rag", event_id, model_name))
+base_result = results.get(("baseline", event_id, model_name))
 
 if rag_result:
     st.subheader("브리핑 (조각 검색)")
@@ -249,6 +250,10 @@ for item in reversed(history):
         notes.append(f"모델: {item['model']}")
     if notes:
         st.caption("  ·  ".join(notes))
+    if item.get("dropped_texts"):
+        with st.expander("제외된 문장 (인용한 조각에 없는 숫자가 들어 있음)"):
+            for line in item["dropped_texts"]:
+                st.write(line)
     for number, chunk in enumerate(item["evidence"], 1):
         if chunk["cited"]:
             with st.expander(f"[{number}] {chunk['document_key']} · {chunk['section_title'][:60]}"):
@@ -263,5 +268,8 @@ if base_result:
     for filing in base_result.get("filings", []):
         st.markdown(f"- [{filing['title']}]({filing['url']})  ·  공시 {filing['id']}")
 
+other = sorted({key[2] for key in results if key[1] == event_id and key[2] != model_name})
+if other:
+    st.caption(f"이 사건은 다른 모델({', '.join(other)})로 만든 결과도 있습니다. 왼쪽에서 모델을 바꾸면 볼 수 있습니다.")
 if not rag_result and not base_result:
     st.caption("위 버튼을 누르면 이 사건의 브리핑을 만듭니다.")

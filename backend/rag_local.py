@@ -94,11 +94,20 @@ def ask(event_id: str, question: str, provider: str | None = None, model: str | 
     if not chunks:
         return {"question": question, "answerable": False, "model": None, "evidence": [], "number_check": {"total": 0, "matched": 0},
                 "answer": "이 사건에는 급변일 개장 전에 새로 접수된 공시가 없어 답할 근거가 없습니다."}
-    draft = generate(settings, rag.build_qa_prompt(event, question, chunks), schema=rag.QA_SCHEMA)
+    prompt = rag.build_qa_prompt(event, question, chunks)
+    draft = generate(settings, prompt, schema=rag.QA_SCHEMA)
     parsed = rag.parse_qa(draft.text, chunks, event)
+    if parsed["dropped"]:
+        # 숫자가 인용한 조각과 달라 문장이 빠졌으면 한 번 다시 쓰게 함 (단위를 잘못 바꾼 경우가 많음: $89.0 billion -> 89.0억 달러)
+        note = ("\n\n[다시 작성] 이전 답의 숫자가 인용한 발췌와 달랐습니다: " + " / ".join(parsed["dropped_texts"])[:400]
+                + "\n금액은 발췌에 적힌 표기 그대로 옮기고, 그 숫자가 실제로 적힌 발췌 번호를 cite에 쓰세요.\n")
+        draft = generate(settings, prompt + note, schema=rag.QA_SCHEMA)
+        retried = rag.parse_qa(draft.text, chunks, event)
+        if retried["answerable"] or not parsed["answerable"]:
+            parsed = retried
     cited = set(parsed["cited_chunk_ids"])
     return {"question": question, "answerable": parsed["answerable"], "answer": parsed["answer"], "model": draft.model,
-            "number_check": parsed["number_check"], "dropped": parsed["dropped"],
+            "number_check": parsed["number_check"], "dropped": parsed["dropped"], "dropped_texts": parsed.get("dropped_texts", []),
             "evidence": [{"chunk_id": c["chunk_id"], "doc_id": c["doc_id"], "document_key": c["document_key"],
                           "section_title": c["section_title"], "excerpt": rag.excerpt(c, 600), "source_url": c["source_url"],
                           "score": c["score"], "cited": c["chunk_id"] in cited} for c in chunks]}
