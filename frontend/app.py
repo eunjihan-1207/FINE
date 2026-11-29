@@ -223,6 +223,38 @@ if rag_result:
             st.write(item["excerpt"])
             st.markdown(f"[SEC 원문]({item['source_url']})  ·  공시 {item['doc_id']}")
 
+# ---------------------------------------------------------------- 이 사건의 공시에 질문하기
+st.subheader("이 사건의 공시에 질문하기")
+st.caption("고른 사건의 급변일 직전 공시에서만 답을 찾습니다. 공시에 없는 내용은 답하지 않습니다.")
+history = st.session_state.setdefault("qa", {}).setdefault(event_id, [])
+with st.form("ask", clear_on_submit=True):
+    question = st.text_input("질문", placeholder="예: 다음 분기 매출 전망은? / 데이터 센터 매출은 얼마였어? / 자사주 매입은 얼마나 했어?")
+    asked = st.form_submit_button("질문하기")
+if asked and question.strip():
+    with st.spinner("공시에서 답을 찾는 중입니다"):
+        try:
+            history.append(rag_local.ask(event_id, question.strip(), provider, model_name))
+        except Exception as error:
+            st.error(f"답변 실패: {error}")
+for item in reversed(history):
+    st.markdown(f"**Q. {item['question']}**")
+    (st.info if item["answerable"] else st.warning)(item["answer"])
+    check = item.get("number_check") or {}
+    notes = []
+    if check.get("total"):
+        notes.append(f"수치 대조: {check['total']}개 중 {check['matched']}개 일치")
+    if item.get("dropped"):
+        notes.append(f"근거에 없는 숫자가 든 문장 {item['dropped']}개 제외")
+    if item.get("model"):
+        notes.append(f"모델: {item['model']}")
+    if notes:
+        st.caption("  ·  ".join(notes))
+    for number, chunk in enumerate(item["evidence"], 1):
+        if chunk["cited"]:
+            with st.expander(f"[{number}] {chunk['document_key']} · {chunk['section_title'][:60]}"):
+                st.write(chunk["excerpt"])
+                st.markdown(f"[SEC 원문]({chunk['source_url']})  ·  공시 {chunk['doc_id']}")
+
 if base_result:
     st.subheader("기존 방식 (공시 앞 1,000자)")
     base_cause = base_result.get("cause_type", "unknown")

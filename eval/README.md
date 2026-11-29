@@ -11,6 +11,7 @@
 | `backend/rag_local.py` | 서버 없이 사건 한 건을 실행. 화면과 평가가 공통으로 사용. 호출마다 모델(Ollama, Gemini) 선택 가능 |
 | `frontend/app.py` | Streamlit 화면. 사건 선택, 수치 표, 주가 그래프(종목·IVV), 브리핑, 근거 조각, 검토 결과 |
 | `eval/run_eval.py` | 평가 대상 구성, 실행, 문장 판정, 요약 |
+| `eval/qa_eval.py` | 질문 답변 기능 평가 |
 | `eval/diagnose.py` 외 | 검색 범위·검토 단계 진단, 모델 한도 확인, 정답 표 확인 |
 
 정현님 파일 중 연동을 위해 고친 것: `backend/analysis.py`, `backend/llm.py`, `backend/main.py`, 테스트 2개, 루트 `README.md`. 내용은 5번 참고.
@@ -137,6 +138,26 @@
 - 어긋난 3건: "Second quarter"를 "2주 차"로 옮긴 문장 2개(2026-08-27 NVDA), 회계연도 매출인데 기간이 빠진 문장 1개. 판정 모델은 수치가 맞으면 통과시키는 경향 → 99%는 높게 나온 값
 - 2026-08-27 NVDA는 검토 단계가 FAIL로 표시하고 같은 오역을 사유로 적은 사건
 
+### 4-5. 질문 답변 기능 (`rag_local.ask`, 화면의 "이 사건의 공시에 질문하기")
+
+고른 사건의 후보 공시 조각에서만 답을 찾는 기능. 브리핑과 같은 규칙(문장별 근거 번호, 근거에 없는 숫자가 든 문장 제외) 적용. 평가는 `eval/qa_eval.py`.
+
+질문 42개 (gemini-3.5-flash-lite). 정답을 사람이 쓰지 않고 공시 내용으로 판정: 질문 유형(전망, 배당, 주주환원, 영업이익)의 핵심어가 그 사건의 공시 조각에 있으면 "답 있음", 어디에도 없으면 "답 없음".
+
+| 항목 | 결과 |
+|---|---|
+| 답이 공시에 없는 사건에 같은 질문 → 답하지 않음 | 12/12 |
+| 공시로 답할 수 없는 질문(주가 예측, 투자 판단 등) → 답하지 않음 | 6/6 |
+| 답변의 금액·비율이 근거와 일치 | 32/32 |
+| 답이 공시에 있는 질문 → 답함 | 12/24 |
+| 그중 핵심어가 든 조각을 근거로 답함 | 11/24 |
+
+- 지어낸 답은 0건. 대신 답이 있어도 절반은 답하지 않음 → 보수적으로 동작
+- 답하지 않은 12건: 핵심어 조각이 검색 상위 5개에 들지 못한 것 6건, 검색됐으나 모델이 보류한 것 6건
+- 12건 중 상당수는 핵심어만 있고 질문의 답은 아닌 경우 (목차의 "Outlook", 채권 반환의 "returned", 주식 배당 조항의 "dividend", 금액 없이 증가율만 있는 영업이익) → 12/24는 자동 판정 기준의 하한값
+- 실제 검색 실패로 확인되는 예: 2026-07-23 GOOGL 배당 (배당 조각이 있으나 상위 5개에 들지 못함)
+- 한계: "맞는 조각" 판정이 핵심어 포함 여부라 느슨함. 답변 문장의 충실도 판정은 하지 않음
+
 ## 5. 평가 결과로 바꾼 것
 
 | 대상 | 변경 | 근거 |
@@ -172,6 +193,9 @@ python -m eval.run_eval run baseline:ollama:qwen2.5:7b rag:ollama:qwen2.5:7b
 python -m eval.run_eval run rag7d:gemini:gemini-3.5-flash-lite     # 7일 범위 비교용
 python -m eval.run_eval judge gemini:gemini-2.5-flash              # 문장 판정
 python -m eval.run_eval report                                     # eval/output/eval_summary.md
+
+python -m backend.rag_local 2026-08-27:NVDA --ask "다음 분기 매출 전망은?" gemini gemini-3.5-flash-lite
+python -m eval.qa_eval build && python -m eval.qa_eval run gemini:gemini-3.5-flash-lite && python -m eval.qa_eval report
 ```
 
 - Gemini를 쓰려면 `backend/.env`에 `GEMINI_API_KEY` 추가. 모델별 무료 한도는 `python -m eval.check_gemini`와 AI Studio 한도 화면으로 확인

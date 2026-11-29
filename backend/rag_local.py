@@ -78,6 +78,32 @@ def run(event_id: str, provider: str | None = None, model: str | None = None, mo
     return result
 
 
+def ask(event_id: str, question: str, provider: str | None = None, model: str | None = None) -> dict:
+    """고른 사건의 후보 공시 조각에서 질문에 답한다. 조각이 없거나 답이 없으면 그렇게 말하고 지어내지 않는다"""
+    settings, db = _backend()
+    if provider:
+        settings = replace(settings, llm_provider=provider)
+    if model:
+        settings = replace(settings, **{"gemini_model" if settings.llm_provider == "gemini" else "ollama_model": model})
+    event = db.event(event_id)
+    if event is None:
+        raise SystemExit(f"이벤트를 찾을 수 없음: {event_id}")
+    candidate_ids = event.pop("candidate_doc_ids")
+    vector = embed(f"{event['ticker']} {question}", settings=settings)
+    chunks = rag.select_chunks(db.search_chunks(event["ticker"], event["date"], vector, rag.SEARCH_K), candidate_ids)
+    if not chunks:
+        return {"question": question, "answerable": False, "model": None, "evidence": [], "number_check": {"total": 0, "matched": 0},
+                "answer": "이 사건에는 급변일 개장 전에 새로 접수된 공시가 없어 답할 근거가 없습니다."}
+    draft = generate(settings, rag.build_qa_prompt(event, question, chunks), schema=rag.QA_SCHEMA)
+    parsed = rag.parse_qa(draft.text, chunks, event)
+    cited = set(parsed["cited_chunk_ids"])
+    return {"question": question, "answerable": parsed["answerable"], "answer": parsed["answer"], "model": draft.model,
+            "number_check": parsed["number_check"], "dropped": parsed["dropped"],
+            "evidence": [{"chunk_id": c["chunk_id"], "doc_id": c["doc_id"], "document_key": c["document_key"],
+                          "section_title": c["section_title"], "excerpt": rag.excerpt(c, 600), "source_url": c["source_url"],
+                          "score": c["score"], "cited": c["chunk_id"] in cited} for c in chunks]}
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         raise SystemExit("사용법: python -m backend.rag_local <event_id> [ollama|gemini] [모델 이름] [rag|baseline]\n"
@@ -85,6 +111,12 @@ def main() -> None:
     if sys.argv[1] == "--gemini-models":
         names = list_gemini_models(Settings.from_environment())
         print("\n".join(names) if names else "backend/.env 에 GEMINI_API_KEY 가 없습니다.")
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "--ask":          # python -m backend.rag_local <event_id> --ask "질문" [ollama|gemini] [모델]
+        answer = ask(sys.argv[1], sys.argv[3], *sys.argv[4:6])
+        print("\n[질문]", answer["question"], "\n\n[답변]\n" + answer["answer"], "\n\n[모델]", answer["model"], "| 수치 대조", answer["number_check"])
+        for n, item in enumerate(answer["evidence"], 1):
+            print(f"  [{n}] {'인용' if item['cited'] else '    '} {item['score']:.3f} | {item['document_key']} | {item['section_title'][:40]}")
         return
     result = run(sys.argv[1], *sys.argv[2:5])
     event = result["event"]
