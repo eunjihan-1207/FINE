@@ -112,6 +112,8 @@ def build_prompt(event: dict, prices: list[dict], chunks: list[dict]) -> str:
         "points는 주가 변동과 관련될 만한 사실입니다. 관련 내용이 여러 발췌에 있으면 발췌마다 한 문장씩, 최대 4개까지 쓰세요.\n"
         "서로 다른 내용(전체 매출, 사업 부문별 실적, 전망, 계약, 인사 등)을 고르고, 같은 내용을 반복하지 마세요.\n"
         "한 문장에 발췌 하나만 근거로 쓰고, 문장 안에 [번호]는 쓰지 마세요. revenue는 '매출'로 옮기세요.\n"
+        "text는 반드시 한국어 문장으로 쓰세요. 영어 원문을 그대로 옮기지 마세요 (회사명, 제품명, 금액 표기만 원문 유지). "
+        "billion, million을 억이나 조로 바꾸지 마세요.\n"
         "cause_type이 filing이 아니면 points는 빈 배열로 두세요.\n\n"
         f"[수치]\n{facts}\n\n[급변일 전후 주가]\n{price_lines}\n\n[공시 발췌]\n{evidence}\n"
     )
@@ -133,6 +135,12 @@ _RELATION = re.compile(r"[,，]?\s*(?:이는|이것은)\s*주가\s*(?:변동|급
 _UNIT = {"trillion": 1e12, "billion": 1e9, "million": 1e6, "조": 1e12, "억": 1e8, "만": 1e4}
 _AMOUNT = re.compile(r"(\d+(?:[.,]\d+)*)\s?(trillion|billion|million|조|억|만)", re.I)
 _PERCENT = re.compile(r"(\d+(?:[.,]\d+)*)\s?(?:%|퍼센트|percent)", re.I)
+
+
+def _is_korean(text: str) -> bool:
+    """문장이 한국어로 쓰였는지. 글자 중 한글이 30% 이상이면 한국어로 봄 (회사명·금액 표기는 영어여도 됨)"""
+    letters = [ch for ch in text if ch.isalpha()]
+    return bool(letters) and sum("가" <= ch <= "힣" for ch in letters) / len(letters) >= 0.3
 
 
 def _quantities(text: str) -> list[tuple[str, float]]:
@@ -182,6 +190,7 @@ def parse_answer(text: str, chunks: list[dict], event: dict | None = None, drop_
         cause = "unknown"
     points = data.get("points") if isinstance(data.get("points"), list) else []
     sentences, cited, total, matched, dropped = [], [], 0, 0, 0
+    dropped_texts, untranslated = [], 0
     for point in points:
         if not isinstance(point, dict):
             continue
@@ -198,17 +207,22 @@ def parse_answer(text: str, chunks: list[dict], event: dict | None = None, drop_
         good = sum(any(_same(q, ok) for ok in allowed) for q in found)
         if drop_unverified and good < len(found):
             dropped += 1
+            dropped_texts.append(f"{body} [{n}]")
             continue
+        if not _is_korean(body):
+            untranslated += 1
         total += len(found); matched += good
         sentences.append(f"{body} [{n}].")
         if n not in cited: cited.append(n)
     if cause != "filing" or not sentences:
         why = "발췌에서 주가 변동과 관련된 내용을 찾지 못했습니다." if cause != "market" else "발췌에 관련 내용이 없고, 시장 전체 움직임과 같은 방향입니다."
         return {"cause_type": cause if cause != "filing" else "unknown", "summary": f"{NO_EVIDENCE}. {why}",
-                "cited_chunk_ids": [], "parsed": True, "number_check": empty, "dropped": dropped}
+                "cited_chunk_ids": [], "parsed": True, "number_check": empty, "dropped": dropped,
+                "dropped_texts": dropped_texts, "untranslated": 0}
     summary = " ".join(sentences) + " " + (relation_sentence(event) if event else "위 공시 내용이 주가 변동과 관련됐을 가능성이 있습니다.")
     return {"cause_type": "filing", "summary": summary, "cited_chunk_ids": [chunks[n - 1]["chunk_id"] for n in cited],
-            "parsed": True, "number_check": {"total": total, "matched": matched}, "dropped": dropped}
+            "parsed": True, "number_check": {"total": total, "matched": matched}, "dropped": dropped,
+            "dropped_texts": dropped_texts, "untranslated": untranslated}
 
 
 NO_ANSWER = "이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다."
@@ -239,7 +253,9 @@ def build_qa_prompt(event: dict, question: str, chunks: list[dict]) -> str:
         "발췌에 질문의 답이 없으면 answerable을 false로, points를 빈 배열로 두세요. 억지로 답을 만들지 마세요.\n\n"
         "아래 JSON 하나만 출력하세요.\n"
         '{"answerable": true 또는 false, "points": [{"text": "질문에 답하는 사실을 한국어 한 문장으로", "cite": 발췌 번호}]}\n'
-        "points는 최대 4개, 한 문장에 발췌 하나만 근거로 쓰고 문장 안에 [번호]는 쓰지 마세요. revenue는 '매출'로 옮기세요.\n\n"
+        "points는 최대 4개, 한 문장에 발췌 하나만 근거로 쓰고 문장 안에 [번호]는 쓰지 마세요. revenue는 '매출'로 옮기세요.\n"
+        "text는 한국어 문장으로 쓰되, 금액은 발췌에 적힌 표기 그대로 두세요 (예: $89.0 billion). "
+        "billion, million을 억이나 조로 바꾸지 마세요. 숫자는 그 문장이 인용한 발췌(cite)에 있는 것만 쓰세요.\n\n"
         f"[사건]\n{facts}\n\n[질문]\n{question.strip()[:300]}\n\n[공시 발췌]\n{evidence}\n"
     )
 
@@ -257,15 +273,16 @@ def parse_qa(text: str, chunks: list[dict], event: dict) -> dict:
         if isinstance(loaded, dict):
             data = loaded
             break
-    empty = {"answerable": False, "answer": NO_ANSWER, "cited_chunk_ids": [], "number_check": {"total": 0, "matched": 0}, "dropped": 0}
+    empty = {"answerable": False, "answer": NO_ANSWER, "cited_chunk_ids": [], "number_check": {"total": 0, "matched": 0}, "dropped": 0, "dropped_texts": []}
     if data is None or not data.get("answerable") or not isinstance(data.get("points"), list):
         return empty
     composed = parse_answer(json.dumps({"cause_type": "filing", "points": data["points"]}, ensure_ascii=False), chunks, event, drop_unverified=True)
     if composed["cause_type"] != "filing":
-        return {**empty, "dropped": composed.get("dropped", 0)}
+        return {**empty, "dropped": composed.get("dropped", 0), "dropped_texts": composed.get("dropped_texts", [])}
     answer = composed["summary"].removesuffix(relation_sentence(event)).strip()
     return {"answerable": True, "answer": answer, "cited_chunk_ids": composed["cited_chunk_ids"],
-            "number_check": composed["number_check"], "dropped": composed.get("dropped", 0)}
+            "number_check": composed["number_check"], "dropped": composed.get("dropped", 0),
+            "dropped_texts": composed.get("dropped_texts", [])}
 
 
 def no_evidence_result(event: dict) -> dict:

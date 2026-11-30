@@ -79,7 +79,7 @@ def build_graph(db, embed_text, generate_text):
 
     def needs_rewrite(state: State) -> str:
         answer, check = state["answer"], state["answer"]["number_check"]
-        if state["attempts"] < MAX_ATTEMPTS and (not answer["parsed"] or check["matched"] < check["total"]):
+        if state["attempts"] < MAX_ATTEMPTS and (not answer["parsed"] or check["matched"] < check["total"] or answer.get("untranslated")):
             return "rewrite"
         return "review" if answer["cited_chunk_ids"] else "finish"
 
@@ -90,6 +90,9 @@ def build_graph(db, embed_text, generate_text):
                                        f"{verdict.get('reason') or '근거와 맞지 않는 표현'}\n"
                                        "이 문제를 고쳐서 다시 쓰세요. 기간·대상·숫자는 발췌에 적힌 뜻 그대로 옮기세요.\n")
             return {"feedback": note, "review": None, "trace": state["trace"] + [f"재작성 요청: {reason}"]}
+        if state["answer"]["parsed"] and state["answer"].get("untranslated"):
+            return {"feedback": "\n\n[다시 작성] 이전 답에는 영어 원문을 그대로 옮긴 문장이 있었습니다. 모든 문장을 한국어로 쓰세요.\n",
+                    "trace": state["trace"] + ["재작성 요청: 한국어가 아닌 문장"]}
         if not state["answer"]["parsed"]:
             reason, note = "출력 형식 오류", "\n\n[다시 작성] 이전 출력은 JSON 형식이 아니었습니다. 정해진 JSON 하나만 출력하세요.\n"
         else:
