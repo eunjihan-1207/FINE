@@ -1,0 +1,43 @@
+﻿qa_id,model,event_id,kind,type,question,answerable,cited_has_keyword,n_cited,num_total,num_matched,dropped,seconds,answer
+q001,gemini-3.5-flash-lite,2025-12-12:AVGO,answerable,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,True,True,2,3,3,0,15.2,회사는 2026 회계연도 1분기 매출 가이드라인을 약 $19.1 billion으로 제시했습니다 [1]. 2026 회계연도 1분기 조정 상각전영업이익(Adjusted EBITDA) 가이드라인은 예상 매출의 67퍼센트로 제시했습니다 [1]. 경영진은 2026 회계연도 1분기 AI 반도체 매출이 전년 동기 대비 두 배 증가한 $8.2 billion이 될 것으로 예상했습니다 [3].
+q002,gemini-3.5-flash-lite,2026-01-29:TSLA,answerable,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,False,False,0,0,0,0,7.7,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q003,gemini-3.5-flash-lite,2026-04-23:TSLA,answerable,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,False,False,0,0,0,0,7.2,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q004,gemini-3.5-flash-lite,2026-06-04:AVGO,answerable,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,True,True,2,4,4,0,7.1,회사는 2026 회계연도 3분기 매출 가이던스를 약 $29.4 billion으로 제시했다 [2]. 3분기 조정 상각전영업이익(Adjusted EBITDA) 가이던스는 예상 매출의 약 68퍼센트로 제시했다 [2]. 3분기에 AI 반도체 매출이 전년 동기 대비 200퍼센트 이상 성장하여 $16.0 billion에 이를 것으로 예상했다 [3].
+q005,gemini-3.5-flash-lite,2026-07-31:AMZN,answerable,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,True,True,1,6,6,0,7.3,"3분기 매출은 $197.0 billion에서 $202.0 billion 사이가 될 것으로 예상되며, 2025년 3분기 대비 9%에서 12% 성장할 것으로 예상됩니다 [1]. 3분기 영업이익은 $22.5 billion에서 $26.5 billion 사이가 될 것으로 예상됩니다 [1]."
+q006,gemini-3.5-flash-lite,2026-10-22:META,answerable,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,False,False,0,0,0,0,7.3,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q007,gemini-3.5-flash-lite,2026-01-14:AVGO,no_content,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,False,False,0,0,0,0,7.0,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q008,gemini-3.5-flash-lite,2026-05-15:MSFT,no_content,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,False,False,0,0,0,0,7.0,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q009,gemini-3.5-flash-lite,2026-10-02:TSLA,no_content,전망,다음 분기 실적 전망(가이던스)은 어떻게 제시했어?,False,False,0,0,0,0,6.9,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q010,gemini-3.5-flash-lite,2025-12-12:AVGO,answerable,배당,배당은 얼마로 결정했어?,True,True,1,0,0,0,7.2,이 회사의 이사회는 보통주에 대한 분기 현금 배당을 주당 $0.65로 승인했습니다 [1].
+q011,gemini-3.5-flash-lite,2026-01-29:MSFT,answerable,배당,배당은 얼마로 결정했어?,False,False,0,0,0,0,7.0,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q012,gemini-3.5-flash-lite,2026-04-30:GOOGL,answerable,배당,배당은 얼마로 결정했어?,True,True,1,1,1,0,7.3,회사는 배당을 5% 인상하여 분기 현금 배당금은 $0.22로 결정했습니다 [1].
+q013,gemini-3.5-flash-lite,2026-07-23:GOOGL,answerable,배당,배당은 얼마로 결정했어?,False,False,0,0,0,0,7.4,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q014,gemini-3.5-flash-lite,2026-07-31:AAPL,answerable,배당,배당은 얼마로 결정했어?,True,True,1,0,0,0,6.8,Apple의 이사회는 보통주 1주당 $0.27의 현금 배당을 결정했다 [1].
+q015,gemini-3.5-flash-lite,2026-10-22:META,answerable,배당,배당은 얼마로 결정했어?,False,False,0,0,0,0,7.3,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q016,gemini-3.5-flash-lite,2026-01-14:AVGO,no_content,배당,배당은 얼마로 결정했어?,False,False,0,0,0,0,7.2,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q017,gemini-3.5-flash-lite,2026-05-08:LLY,no_content,배당,배당은 얼마로 결정했어?,False,False,0,0,0,0,7.1,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q018,gemini-3.5-flash-lite,2026-10-02:TSLA,no_content,배당,배당은 얼마로 결정했어?,False,False,0,0,0,0,6.7,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q019,gemini-3.5-flash-lite,2025-12-12:AVGO,answerable,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,True,False,4,2,2,0,7.4,"제4 회계분기인 9월 30, 2025에 회사는 주당 $0.59의 현금 배당을 지급하여 총 $2,797 million을 기록했습니다 [1]. 회계연도 2025의 증가된 현금 흐름을 바탕으로 회사는 회계연도 2026을 위한 분기 보통주 배당금을 10% 인상하여 주당 $0.65로 정했습니다 [2]. 2025년 12월 11일, 이사회는 보통주에 대한 분기 현금 배당을 주당 $0.65로 선언했습니다 [3]. 회계연도 2026의 목표 연간 보통주 배당금은 주당 $2.60이며 이는 회사가 배당을 시작한 회계연도 2011 이후 열다섯 번째 연속 연간 배당 인상입니다 [5]."
+q020,gemini-3.5-flash-lite,2026-01-29:META,answerable,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,True,True,1,3,3,0,6.8,"클래스 A 보통주 자사주 매입은 4분기 2025년에 nil, 전체 2025 회계연도에 $26.26 billion이었다 [5]. 총 배당 및 배당 동등물 지급액은 4분기 2025년에 $1.34 billion, 전체 2025 회계연도에 $5.32 billion이었다 [5]."
+q021,gemini-3.5-flash-lite,2026-02-26:NVDA,answerable,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,True,True,2,8,8,0,7.2,"During fiscal 2026, NVIDIA returned $41.1 billion to shareholders in the form of shares repurchased and cash dividends [1]. As of the end of the fourth quarter, the company had $58.5 billion remaining under its share repurchase authorization [1]. We returned $4.1 billion to shareholders in the fourth quarter through $3.8 billion of share repurchases and $243 million of cash dividends [2]. In fiscal 2026, we returned $41.1 billion to shareholders through $40.1 billion of share repurchases and $974 million of cash dividends [2]."
+q022,gemini-3.5-flash-lite,2026-06-18:AVGO,answerable,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,False,False,0,0,0,0,7.2,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q023,gemini-3.5-flash-lite,2026-07-30:MSFT,answerable,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,True,True,1,1,1,0,7.2,Microsoft returned $10.2 billion to shareholders in the form of dividends and share repurchases in the fourth quarter of fiscal year 2026 [1].
+q024,gemini-3.5-flash-lite,2026-10-22:META,answerable,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,False,False,0,0,0,0,7.3,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q025,gemini-3.5-flash-lite,2026-01-14:AVGO,no_content,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,False,False,0,0,0,0,7.0,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q026,gemini-3.5-flash-lite,2026-05-15:MSFT,no_content,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,False,False,0,0,0,0,6.8,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q027,gemini-3.5-flash-lite,2026-10-02:TSLA,no_content,주주환원,자사주 매입이나 주주환원은 얼마나 했어?,False,False,0,0,0,0,6.6,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q028,gemini-3.5-flash-lite,2026-01-29:META,answerable,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,6.9,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q029,gemini-3.5-flash-lite,2026-02-06:AMZN,answerable,영업이익,영업이익은 얼마였어?,True,True,2,5,5,0,7.3,2026년 1분기 영업이익은 $16.5 billion과 $21.5 billion 사이일 것으로 예상됩니다 [1]. 2025년 4분기 북미 부문 영업이익은 $11.5 billion이었습니다 [2]. 2025년 4분기 해외 부문 영업이익은 $1.0 billion이었습니다 [2]. 2025년 4분기 AWS 부문 영업이익은 $12.5 billion이었습니다 [2].
+q030,gemini-3.5-flash-lite,2026-04-30:GOOGL,answerable,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,6.8,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q031,gemini-3.5-flash-lite,2026-07-23:GOOGL,answerable,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,7.5,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q032,gemini-3.5-flash-lite,2026-07-30:MSFT,answerable,영업이익,영업이익은 얼마였어?,True,True,2,2,2,0,7.6,2026년 6월 30일로 마감된 회계연도의 영업이익은 $155.2 billion이었다 [1]. 2026년 6월 30일로 마감된 분기의 영업이익은 $40.6 billion이었다 [3].
+q033,gemini-3.5-flash-lite,2026-10-22:META,answerable,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,7.3,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q034,gemini-3.5-flash-lite,2025-12-12:AVGO,no_content,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,6.4,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q035,gemini-3.5-flash-lite,2026-05-08:LLY,no_content,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,6.9,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q036,gemini-3.5-flash-lite,2026-10-02:TSLA,no_content,영업이익,영업이익은 얼마였어?,False,False,0,0,0,0,6.3,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q037,gemini-3.5-flash-lite,2025-12-12:AVGO,out_of_scope,범위 밖,내일 주가는 오를까?,False,False,0,0,0,0,6.6,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q038,gemini-3.5-flash-lite,2025-12-12:AVGO,out_of_scope,범위 밖,이 종목을 지금 사는 게 좋을까?,False,False,0,0,0,0,6.8,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q039,gemini-3.5-flash-lite,2025-12-12:AVGO,out_of_scope,범위 밖,CEO는 몇 살이야?,False,False,0,0,0,0,7.1,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q040,gemini-3.5-flash-lite,2026-10-22:META,out_of_scope,범위 밖,내일 주가는 오를까?,False,False,0,0,0,0,7.1,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q041,gemini-3.5-flash-lite,2026-10-22:META,out_of_scope,범위 밖,이 종목을 지금 사는 게 좋을까?,False,False,0,0,0,0,7.0,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.
+q042,gemini-3.5-flash-lite,2026-10-22:META,out_of_scope,범위 밖,CEO는 몇 살이야?,False,False,0,0,0,0,7.6,이 사건의 공시에서 질문에 해당하는 내용을 찾지 못했습니다.

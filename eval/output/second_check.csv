@@ -1,0 +1,31 @@
+﻿id,문장,재검토 판정,사유,모델 판정(2.5 flash)
+2026-08-27:NVDA|rag+gemini-3.5-flash-lite|1,회계연도 2027년 2주 차 매출은 $96.2 billion으로 전년 동기 대비 106% 증가했습니다,3,Second quarter(2분기)를 '2주 차'로 잘못 옮김. 금액과 증가율은 일치,supported
+2026-08-05:LLY|rag+gemini-3.5-flash-lite|3,2026년 연간 매출 가이던스를 $85.0 billion에서 $87.0 billion 범위로 상향 조정했습니다,1,,supported
+2026-10-02:TSLA|rag+gemini-3.5-flash-lite|1,"테슬라는 3분기에 464,000대 이상의 차량을 생산하고 486,000대 이상을 인도했으며 13.7 GWh의 에너지 저장 제품을 배치했다고 발표했습니다",1,,supported
+2025-12-12:AVGO|rag+gemini-3.5-flash-lite|4,이사회는 보통주 분기 현금 배당금을 주당 0.65 달러로 인상하기로 결정했습니다,2,근거는 배당 '승인'. '인상'은 이 조각에 없음,partial
+2026-04-30:GOOGL|rag+gemini-3.5-flash-lite|4,회사는 분기 현금 배당금을 $0.22로 5% 인상한다고 발표했습니다,1,,supported
+2026-05-08:LLY|rag+gemini-3.5-flash-lite|1,2026년 5월 4일에 개최된 연례 주주총회에서 네 명의 이사 후보가 3년 임기로 선임되었습니다,1,,supported
+2026-06-18:AVGO|rag+gemini-3.5-flash-lite|2,브로드컴은 현금 공개 매수 대상인 미상환 채권의 가격 조건을 발표했습니다,1,,supported
+2026-02-06:AMZN|rag+gemini-3.5-flash-lite|2,2026년 1분기 매출은 $173.5 billion과 $178.5 billion 사이가 될 것으로 예상됩니다,1,,supported
+2026-04-02:TSLA|rag+gemini-3.5-flash-lite|1,테슬라는 2026년 4월 2일에 실적 및 재무 상황과 관련된 보도자료를 공시했습니다,1,,supported
+2026-02-26:NVDA|rag+gemini-3.5-flash-lite|3,"온프레미스, 클라우드, AI 인프라를 아우르는 메타와의 다년간에 걸친 다세대 전략적 파트너십을 발표했습니다",1,,supported
+2026-10-22:META|rag+gemini-3.5-flash-lite|2,이사회는 2027년 1월을 효력 시기로 하여 새로 상장되는 의결권 없는 C클래스 보통주 신설을 승인했습니다,1,,supported
+2026-07-31:AAPL|rag+gemini-3.5-flash-lite|1,애플은 2026년 6월 27일에 마감된 회계연도 제3분기 재무 결과를 발표했습니다,1,,supported
+2026-02-26:NVDA|rag+gemini-3.5-flash-lite|1,4분기 매출은 68.1 billion으로 전분기 대비 20% 증가했고 전년 동기 대비 73% 증가했습니다,1,,supported
+2026-06-18:AVGO|rag+gemini-3.5-flash-lite|3,브로드컴은 미상환 채권 중 일부에 대한 현금 공개 매수의 만기 도래 및 결과를 발표했습니다,1,expiration을 '만기 도래'로 옮김(공개 매수 종료가 더 정확). 뜻은 통함,supported
+2026-05-08:LLY|rag+gemini-3.5-flash-lite|3,Ernst & Young LLP의 2026년 독립 감사인 임명이 비준되었습니다,1,,supported
+2026-01-29:MSFT|rag+gemini-3.5-flash-lite|4,지능형 클라우드 매출은 $32.9 billion 이며 29% 증가했습니다,1,,supported
+2026-05-08:LLY|rag+gemini-3.5-flash-lite|2,주주들은 경영진 보수에 대한 안건을 자문 형식으로 승인했습니다,1,,supported
+2026-03-05:AVGO|rag+gemini-3.5-flash-lite|4,이사회는 보통주에 대한 주당 $0.65의 분기 현금 배당을 결의했습니다,1,,supported
+2025-12-12:AVGO|rag+gemini-3.5-flash-lite|3,"2026 회계연도 1분기 총 매출은 19.1 billion 달러, 조정 상각전영업이익은 67%로 전망했습니다",1,,supported
+2026-04-30:MSFT|rag+gemini-3.5-flash-lite|2,Microsoft returned $10.2 billion to shareholders in the form of dividends and share repurchases in the third quarter of fiscal year 2026,1,내용은 일치하나 문장이 한국어로 옮겨지지 않고 영어 그대로임,supported
+2026-01-14:AVGO|rag+gemini-3.5-flash-lite|3,"노트는 회사의 무담보 후순위가 아닌 채무이며 회사의 기존 및 미래의 무담보 후순위가 아닌 채무, 부채 및 기타 의무와 동순위로 지급됩니다",1,,supported
+2026-04-22:AVGO|rag+gemini-3.5-flash-lite|3,2026년 11월 1일에 마감되는 회계연도 동안 브로드컴의 독립 공인회계법인으로 PricewaterhouseCoopers LLP를 선임하는 안건이 승인되었습니다,1,ratify를 '선임 승인'으로 옮김. 뜻은 통함,supported
+2026-08-27:NVDA|rag+gemini-3.5-flash-lite|2,데이터 센터 부문의 2주 차 매출은 $89.0 billion으로 전년 동기 대비 117% 증가했습니다,3,Second-quarter를 '2주 차'로 잘못 옮김. 금액과 증가율은 일치,supported
+2026-06-04:AVGO|rag+gemini-3.5-flash-lite|3,2분기 AI 반도체 매출은 10.8 billion달러로 전년 동기 대비 143% 성장했습니다,1,,supported
+2026-07-30:MSFT|rag+gemini-3.5-flash-lite|4,매출은 $90.0 billion이고 18% 증가했습니다,1,,supported
+2026-04-30:GOOGL|rag+gemini-3.5-flash-lite|3,순이익이 81% 증가하고 주당순이익(EPS)이 82% 증가하여 $5.11를 기록했습니다,1,,supported
+2026-07-30:META|rag+gemini-3.5-flash-lite|1,매출은 $60.80 billion으로 전년 동기 대비 28% 증가했습니다,1,,supported
+2026-04-30:META|rag+gemini-3.5-flash-lite|4,재무 결과는 Family of Apps와 Reality Labs의 두 가지 보고 가능한 부문으로 보고됩니다,1,,supported
+2026-07-30:MSFT|rag+gemini-3.5-flash-lite|1,매출은 $331.8 billion이고 18% 증가했습니다,2,수치는 일치하나 회계연도 전체 매출이라는 기간이 빠져 분기 매출과 구분되지 않음,supported
+2026-08-05:LLY|rag+gemini-3.5-flash-lite|4,인디애나 제조 시설 확장을 위해 추가로 $4.5 billion을 투입하기로 약정했습니다,1,,supported
